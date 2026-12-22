@@ -111,15 +111,16 @@ const $ = q => document.querySelector(q);
       ['whoami', 'who is this'], ['projects', 'what I have built'], ['run runner', 'watch one case go through a portal'],
       ['agents', 'how I split work across agents'], ['stack', 'tools I use'], ['contact', 'how to reach me'], ['clear', 'wipe the screen'],
     ].map(([c, d]) => `<span class="k">${c.padEnd(11)}</span> ${d}`).join('\n')),
-    whoami: () => say('Ram Yadav, Jaipur. I turn the steps people repeat every day into tools that do them.\nStarted in data entry in 2024. Building portal runners and agent workflows now.'),
-    projects: () => say(['Portal Entry Runner', 'Agent workflows', 'Land rate from a map pin', 'Portal auto-fill', 'Dashboard in sentences', 'Auctions on one map']
+    whoami: () => say('Ram Yadav, Jaipur. I turn the steps people repeat every day into tools that do them.\nStarted in data entry in 2024. Building field apps, portal runners and agent workflows now.'),
+    projects: () => say(['Field visit app', 'Home inspection platform', 'Portal Entry Runner', 'Agent workflows', 'Land rate from a map pin', 'Portal auto-fill', 'Dashboard in sentences', 'Auctions on one map']
       .map((p, i) => `<span class="dim">0${i + 1}</span> ${p}`).join('\n')),
     stack: () => say([
       ['Python', 'Flask, SQLite, requests, openpyxl, PyMuPDF'], ['Web', 'JavaScript, Chrome extensions, Leaflet, Chart.js, Three.js'],
+      ['Apps', 'React Native, TypeScript, React, Supabase, Cloudflare Workers'],
       ['Agents', 'briefs, packets, self-checks, API integration'], ['GIS', 'QGIS, ArcGIS, ArcGIS REST, KML'],
     ].map(([k, v]) => `<span class="g">${k.padEnd(7)}</span>${v}`).join('\n')),
     agents: () => say('1 brief -> 19 packets -> agents in parallel -> checks -> 1 sheet\nThe rule that matters most: <span class="p">if you can’t prove it, leave it blank and say why.</span>'),
-    contact: () => say(`mail     <a href="mailto:${mail}">${mail}</a>\nlinkedin <a href="http://www.linkedin.com/in/yadav00ram">linkedin.com/in/yadav00ram</a>\ngithub   <a href="https://github.com/r4myd">github.com/r4myd</a>`),
+    contact: () => say(`mail     <a href="mailto:${mail}">${mail}</a>\nlinkedin <a href="https://www.linkedin.com/in/yadav00ram">linkedin.com/in/yadav00ram</a>\ngithub   <a href="https://github.com/r4myd">github.com/r4myd</a>`),
     clear: () => { out.innerHTML = ''; },
     'run runner': async () => {
       for (const step of ['open', 'rework', 'pick', 'pin on map', 'upload', 'fill form', 'submit', 'send']) {

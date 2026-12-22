@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ram Yadav – Automation Developer</title>
-<meta name="description" content="I build automation for portals, spreadsheets, workflows and maps: Python, agent workflows and API integration. Based in Jaipur.">
+<meta name="description" content="I build automation for portals, spreadsheets, workflows and maps, and apps for field teams. Python, React Native, agent workflows and API integration. Based in Jaipur.">
 <link rel="canonical" href="https://r4myd.com/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Ram Yadav","alternateName":"r4myd","url":"https://r4myd.com/","image":"https://r4myd.com/img/ram.webp","jobTitle":"Automation Developer","address":{"@type":"PostalAddress","addressLocality":"Jaipur","addressRegion":"Rajasthan","addressCountry":"IN"},"knowsAbout":["Python","Automation","Agent workflows","API integration","GIS"],"sameAs":["https://github.com/r4myd","https://www.linkedin.com/in/yadav00ram","https://www.instagram.com/r4myd/"]}
+{"@context":"https://schema.org","@type":"Person","name":"Ram Yadav","alternateName":"r4myd","url":"https://r4myd.com/","image":"https://r4myd.com/img/ram.webp","jobTitle":"Automation Developer","address":{"@type":"PostalAddress","addressLocality":"Jaipur","addressRegion":"Rajasthan","addressCountry":"IN"},"knowsAbout":["Python","Automation","Agent workflows","API integration","React Native","TypeScript","GIS"],"sameAs":["https://github.com/r4myd","https://www.linkedin.com/in/yadav00ram","https://www.instagram.com/r4myd/"]}
 </script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://r4myd.com/">
 <meta property="og:title" content="Ram Yadav – Automation Developer">
-<meta property="og:description" content="Portal runners, agent workflows, land-rate lookups and dashboards. Selected work with screenshots.">
+<meta property="og:description" content="Field apps, portal runners, agent workflows, land-rate lookups and dashboards. Selected work with screenshots.">
 <meta property="og:image" content="https://r4myd.com/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <script>try{if(sessionStorage.getItem('booted')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('booted')}catch(e){}</script>
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=20261006b">
+<link rel="stylesheet" href="style.css?v=20261222">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/img/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -54,8 +54,8 @@
   <div class="wrap hero-in">
     <p class="hello">Hi, I’m</p>
     <h1>Ram</h1>
-    <p class="lede">I build automation for the dull part of a business. Today it’s <b class="rot" data-words="portals|spreadsheets|forms|workflows|maps|dashboards">portals</b>.</p>
-    <p class="sub">Python, agent workflows and API integration. Based in Jaipur.</p>
+    <p class="lede">I build automation for the dull part of a business. Today it’s <b class="rot" data-words="portals|field visits|spreadsheets|forms|workflows|maps|dashboards">portals</b>.</p>
+    <p class="sub">Python, React Native, agent workflows and API integration. Based in Jaipur.</p>
     <p class="cta">
       <a class="btn" href="#contact" data-kind="project">Start a project</a>
       <a class="btn ghost" href="#work">See the work</a>
@@ -82,8 +82,10 @@
 
 <section id="work" class="wrap">
   <h2 class="section-title">Selected work</h2>
-  <p class="section-lede">Real tools, running every day. Names and figures in the screenshots are sample data.</p>
+  <p class="section-lede">The first two are from December 2026: one is in pilot, one is live. Names and figures in the screenshots are sample data.</p>
   <ol class="index">
+    <li><a href="#p-visit" data-img="img/visit-card.webp" style="--c:var(--blue)"><span>Field visit app</span><em>React Native, Cloudflare</em><b>2026</b></a></li>
+    <li><a href="#p-nest" data-img="img/nest-card.webp" style="--c:var(--turq)"><span>Home inspection platform</span><em>React Native, Supabase</em><b>2026</b></a></li>
     <li><a href="#p-runner" data-img="img/entry-queue.webp" style="--c:var(--saffron)"><span>Portal Entry Runner</span><em>Python, SQLite</em><b>2026</b></a></li>
     <li><a href="#agents" data-img="img/agents-flow.webp" style="--c:var(--turq)"><span>Agent workflow</span><em>Agents, API integration</em><b>2026</b></a></li>
     <li><a href="#p-land" data-img="img/dlc-lookup.webp" style="--c:var(--pink)"><span>Land rate from a map pin</span><em>Python, GIS</em><b>2026</b></a></li>
@@ -92,6 +94,70 @@
     <li><a href="#p-auction" data-img="img/auctions.webp" style="--c:var(--violet)"><span>Auctions on one map</span><em>Scraping, Leaflet</em><b>2026</b></a></li>
   </ol>
 </section>
+
+<!-- ============ FIELD VISIT APP ============ -->
+<article class="project wrap reveal" id="p-visit" style="--c:var(--blue)">
+  <header class="p-head">
+    <h3>Field visit app</h3>
+    <p class="p-sub">An Android app for people who visit properties all day, and the system that brings every visit back to the office complete.</p>
+  </header>
+  <div class="p-grid">
+    <div class="p-copy">
+      <p>One property visit means a location, a stack of photos, a long form and a hand sketch, and all of it has to reach the office. The app takes the visitor through it in order, in Hindi or English: set the pin, take the photos, check, send. The office can switch on a form step when it wants one.</p>
+      <p>The cloud is only a stop on the way. A service on the office PC pulls each file and checks that it arrived exactly as the phone saved it. The cloud copy is cleared only after that check passes.</p>
+      <ul class="points">
+        <li>The app’s camera won’t take a photo without a location fix less than two minutes old.</li>
+        <li>It works without a network. A visit waits on the phone and goes by itself when the network is back.</li>
+        <li>7,437 tests on the app alone, plus a rig that runs its core, the database, the cloud and the office service together.</li>
+      </ul>
+    </div>
+    <dl class="facts">
+      <div><dt>Built with</dt><dd>React Native (Expo), TypeScript, Supabase, Cloudflare Workers and R2, Python</dd></div>
+      <div><dt>Made for</dt><dd>A full day outdoors: large buttons, little typing, day and night themes</dd></div>
+      <div><dt>Status</dt><dd>In pilot since December 2026</dd></div>
+    </dl>
+  </div>
+  <div class="shots three phones">
+    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/visit-pin.webp" alt="Map screen in Hindi with a red pin on the property and its coordinates" width="540" height="1137" loading="lazy"></button><figcaption>The site pin, moved onto the gate.</figcaption></figure>
+    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/visit-camera.webp" alt="Camera screen with a row of photo names to take, front elevation first" width="540" height="1137" loading="lazy"></button><figcaption>The camera knows which photos are needed.</figcaption></figure>
+    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/visit-send.webp" alt="Last screen with a green tick: three photos, site pin set, ready to send" width="540" height="1137" loading="lazy"></button><figcaption>Nothing missing, so it can go.</figcaption></figure>
+  </div>
+</article>
+
+<!-- ============ HOME INSPECTION ============ -->
+<article class="project wrap reveal" id="p-nest" style="--c:var(--turq)">
+  <header class="p-head">
+    <h3>Home inspection platform</h3>
+    <p class="p-sub">Home visits for the IGBC NEST green home certificate: an app for the visitor, a web portal for everyone else.</p>
+  </header>
+
+  <ol class="pipe six" aria-label="The stops of one home visit">
+    <li style="--i:0">Outside</li><li style="--i:1">People</li><li style="--i:2">Each floor</li>
+    <li style="--i:3">Roof</li><li style="--i:4">Papers</li><li style="--i:5">Finish</li>
+  </ol>
+
+  <div class="p-grid">
+    <div class="p-copy">
+      <p>The certificate looks at a home’s taps, lights, appliances, windows, roof and more, so a visit is a long checklist. The app turns it into a walk through the house. It plans the day’s route, shows an example for most photos, records the time and place, and keeps a list of what is still missing.</p>
+      <p>The office and the client can follow the same visits on the portal, and each person sees only what their role allows.</p>
+      <ul class="points">
+        <li>It works offline: photos wait on the phone and upload when the network is back.</li>
+        <li>Each role’s limits are enforced in the database itself. Admins also need an authenticator code.</li>
+        <li>More than 11,500 tests across the app, the portal, the server functions and the database.</li>
+      </ul>
+    </div>
+    <dl class="facts">
+      <div><dt>Built with</dt><dd>React Native (Expo), React, TypeScript, PostgreSQL on Supabase, Cloudflare</dd></div>
+      <div><dt>Parts</dt><dd>Android app, web portal, server functions, database</dd></div>
+      <div><dt>Status</dt><dd>Live since December 2026</dd></div>
+    </dl>
+  </div>
+  <div class="shots three phones">
+    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/nest-plan.webp" alt="The day’s homes in Hindi, numbered in the order to visit them" width="540" height="1137" loading="lazy"></button><figcaption>The day’s homes, in the order to visit them.</figcaption></figure>
+    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/nest-camera.webp" alt="Camera on a shower head, with GPS accuracy and the items left on this floor" width="540" height="1137" loading="lazy"></button><figcaption>Each photo is tied to an item, a floor and a place.</figcaption></figure>
+    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/nest-list.webp" alt="Checklist of the whole house with finished items ticked in green" width="540" height="1137" loading="lazy"></button><figcaption>The whole house on one list. Green is done.</figcaption></figure>
+  </div>
+</article>
 
 <!-- ============ PORTAL RUNNER ============ -->
 <article class="project wrap reveal" id="p-runner" style="--c:var(--saffron)">
@@ -284,6 +350,7 @@
     <b style="--f:3">Data</b><b style="--f:4">Dashboards</b><b style="--f:5">Maps</b>
   </div></div>
   <ul class="services">
+    <li class="wide"><h3>Mobile and web apps</h3><p>An Android app for the team in the field, a portal for the office, and one database behind both. The app keeps working without a network.</p></li>
     <li><h3>Portal and form automation</h3><p>Anything your team types from one system into another.</p></li>
     <li><h3>Agent workflows</h3><p>Multi-step jobs split across agents with clear rules, self-checks and a human sign-off.</p></li>
     <li><h3>API integration</h3><p>Your tools talking to each other, so data moves without copy-paste.</p></li>
@@ -302,8 +369,8 @@
   </figure>
   <div class="about-copy">
     <h2 class="section-title">Hi, I’m Ram.</h2>
-    <p>I’m <span class="age">21</span> and I live in Jaipur. I studied maths and physics, and my first job was data entry.</p>
-    <p>That’s where I got hooked on one question: why is a person doing this by hand, every single day? I’ve been answering it ever since, first with scripts, then with portal runners, map tools and agent workflows.</p>
+    <p>I’m <span class="age">22</span> and I live in Jaipur. I studied maths and physics, and my first job was data entry.</p>
+    <p>That’s where I got hooked on one question: why is a person doing this by hand, every single day? I’ve been answering it ever since, first with scripts, then with portal runners, map tools and agent workflows, and now with mobile apps.</p>
   </div>
 </section>
 
@@ -313,7 +380,7 @@
   <ol class="timeline">
     <li><p class="when">2024</p><h3>Six months of folder sorting, done in two weeks</h3><p>My first job was data entry. Handed 2–3 lakh folders to match against a spreadsheet by hand, I wrote a script that matched the messy names instead and finished in under two weeks.</p></li>
     <li><p class="when">2025</p><h3>New field, first month</h3><p>Moved into GIS with no prior GIS software experience. Learned it in the first month, then automated about 70% of the production pipeline and trained new team members on it.</p></li>
-    <li><p class="when">2026</p><h3>Portals, agents and internal tools</h3><p>Now I build portal runners, agent workflows and the tools a team uses every day. My degree is a B.Sc.-B.Ed. in Mathematics and Physics; the rest I learned by building.</p></li>
+    <li><p class="when">2026</p><h3>Portals, agents and apps</h3><p>Now I build portal runners, agent workflows, Android and web apps, and the tools a team uses every day. My degree is a B.Sc.-B.Ed. in Mathematics and Physics, and I’m doing a BCA alongside work; the rest I learned by building.</p></li>
   </ol>
 </section>
 
@@ -342,7 +409,7 @@
   </form>
   <p class="cta">
     <a class="btn ghost" href="mailto:shriyadav1500@gmail.com?subject=Automation%20project">shriyadav1500@gmail.com</a>
-    <a class="btn ghost" href="http://www.linkedin.com/in/yadav00ram">LinkedIn</a>
+    <a class="btn ghost" href="https://www.linkedin.com/in/yadav00ram">LinkedIn</a>
     <a class="btn ghost" href="https://github.com/r4myd">GitHub</a>
   </p>
 </section>
@@ -363,10 +430,10 @@
   <img alt="">
 </dialog>
 
-<script src="theme.js?v=20261006b" defer></script>
-<script src="connect.js?v=20261006b" defer></script>
-<script type="module" src="main.js?v=20261006b"></script>
-<script type="module" src="room.js?v=20261006b"></script>
+<script src="theme.js?v=20261222" defer></script>
+<script src="connect.js?v=20261222" defer></script>
+<script type="module" src="main.js?v=20261222"></script>
+<script type="module" src="room.js?v=20261222"></script>
 <script src="/visit.js?v=20261203" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8d06e799ebae47a8966e0bc18af4d934"}'></script>
 </body>
