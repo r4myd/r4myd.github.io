@@ -84,6 +84,8 @@ p { text-wrap: pretty; }
 section { position: relative; }
 .mark { position: absolute; }
 .live .panel { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.rehearsal { position: fixed; inset: 0; z-index: 30; overflow: hidden; opacity: .004; pointer-events: none; }
+.rehearsal > * { position: absolute !important; inset: 0; height: auto !important; margin: 0 !important; padding: 0 !important; }
 .live .panel > * { pointer-events: none; }
 .live .panel.on > * { pointer-events: auto; }
 .live .still { display: none; }
@@ -215,6 +217,7 @@ section { position: relative; }
 .links a { text-underline-offset: .22em; text-decoration-thickness: 1.5px; text-decoration-color: var(--gold); }
 .links a:hover { color: var(--gold-2); }
 .board { position: relative; }
+.contact-form { transform: translateZ(0); }  /* its own layer: some WebKit builds paint a black square for a shadow that is far below the window */
 .holder { position: absolute; left: 0; bottom: calc(100% - var(--edge, 50px)); width: 100%; z-index: 2; pointer-events: none; }
 .flat .holder { display: none; }
 .contact-form, .sent { border: 28px solid transparent; border-image: var(--card) 30 fill / 28px / 0 stretch; padding: 14px 12px 8px; color: var(--ink); filter: drop-shadow(0 26px 46px rgb(8 8 34 / .5)); }

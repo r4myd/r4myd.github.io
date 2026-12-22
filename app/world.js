@@ -73,7 +73,7 @@ class Phone {
 }
 
 const OPEN = [[-3.05, 1.52], [0, 1.52], [3.05, 1.52], [3.05, 3.02], [0, 3.02], [-3.05, 3.02]];       // the six windows, in the order of the page
-const TOOLS = [['entry-queue', 1.6], ['agents-flow', 1.614], ['dlc-lookup', 1.332], ['ext-popup', .851], ['an-alerts', 2.409], ['auctions', 1.332]];
+const TOOLS = [['entry-queue', 1.6], ['agents-flow', 1.614], ['dlc-lookup', 1.743], ['ext-popup', .851], ['an-alerts', 2.409], ['auctions', 1.332]];
 const KITES = [['#c2255c', '#f8c537', 4], ['#1c6fa8', '#fdf0df', 0], ['#e8590c', '#fdf0df', 1], ['#2b8a3e', '#f8c537', 3], ['#f2a01e', '#7a1f3d', 2], ['#5f3dc4', '#ffd8a8', 0], ['#0b7285', '#ff8787', 1]];
 
 export class World {
@@ -116,6 +116,7 @@ export class World {
       this.big.root.scale.setScalar(s);
       this.big.root.position.set(on ? .16 : .10, 0, on ? -2.1 : -1.15);
       this.actor.home = on ? 5.75 : 4.66;
+      this.pigeons.clear = { x: on ? .16 : .10, z: on ? -2.1 : -1.15, r: s * 1.24, low: this.actor.home - s * 1.2, high: this.actor.home + s * 1.5 };
       this.grips.forEach((g, i) => { g.size = on ? 2.0 : 1.22; g.m.scale.set(g.size * g.s, g.size, g.size); g.m.position.x = on ? [-2.85, 3.0][i] : g.x; });
     }
     if (this.phone) { this.phone.group.position.x = this.stand.position.x = this.stand2.position.x = this.phoneX = on ? -.55 : 1.35; }

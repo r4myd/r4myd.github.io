@@ -73,6 +73,16 @@ export class Holder {
     this.actor.update(dt, now);
   }
 
+  // drawn once out of sight, so his first real entrance is nothing new for the graphics chip
+  rehearse(renderer, sun, now) {
+    const { lift } = this.actor, low = lift.x;
+    this.shown = true; lift.set(0); this.actor.update(.016, now);
+    this.draw(renderer, sun);
+    this.shown = false; lift.set(low); this.actor.update(.016, now);
+    // wiped two frames later: wiped at once, the browser would skip the drawing
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (this.asleep) this.paper.clearRect(0, 0, this.w, this.h); }));
+  }
+
   get asleep() { return !this.shown && this.actor.lift.x < -3.3; }
 
   draw(renderer, sun) {

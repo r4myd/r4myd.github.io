@@ -22,7 +22,7 @@
 <script>
 // the 3D world needs WebGL 2; without it, on a slow line, or if you asked for less motion, the same page comes as still pictures
 (function (d) {
-  var ok = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'DecompressionStream' in window && 'OffscreenCanvas' in window && 'WebGL2RenderingContext' in window;
+  var ok = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'DecompressionStream' in window && 'WebGL2RenderingContext' in window;
   var line = navigator.connection;
   if (line && (line.saveData || /2g|3g/.test(line.effectiveType))) ok = false;
   d.className = ok ? 'live early' : 'flat';
@@ -138,7 +138,7 @@
   <div class="panel left" data-from="11.72" data-to="12.44">
     <article class="card">
       <h2 data-words>Six more tools</h2>
-      <p>One behind each window. Names and figures on the screens are sample data.</p>
+      <p>One behind each window. Client, bank and borrower names are replaced or blurred.</p>
       <p>There are four smaller ones too: bulk upload, a signing queue, invoices and map images.</p>
       <p class="row"><button class="more" type="button" data-open="d-small">See the small ones</button></p>
     </article>
@@ -147,7 +147,7 @@
   <div class="panel left" data-from="12.58" data-to="13.44"><article class="card small" data-at="p-runner">
     <h3 data-words>Portal Entry Runner</h3>
     <p>One spreadsheet in. Hundreds of cases walked through a web portal’s whole workflow.</p>
-    <p class="fact"><b>9 minutes</b> for a full case, unattended</p>
+    <p class="fact">About <b>9 minutes</b> for a full case, unattended</p>
     <p class="row"><button class="more" type="button" data-open="d-runner">How it works</button><span class="tech">Python, SQLite</span></p>
   </article></div>
   <div class="panel right" data-from="13.58" data-to="14.44"><article class="card small" data-at="agents">
@@ -159,7 +159,7 @@
   <div class="panel left" data-from="14.58" data-to="15.44"><article class="card small" data-at="p-land">
     <h3 data-words>Land rate from a map pin</h3>
     <p>Rajasthan’s government land rates, searchable offline and answered from a coordinate.</p>
-    <p class="fact"><b>63,775</b> current rates in 41 districts</p>
+    <p class="fact"><b>63,775</b> current rates, history back to 2014</p>
     <p class="row"><button class="more" type="button" data-open="d-land">How it works</button><span class="tech">Python, GIS</span></p>
   </article></div>
   <div class="panel right" data-from="15.58" data-to="16.44"><article class="card small" data-at="p-fill">
@@ -175,9 +175,9 @@
     <p class="row"><button class="more" type="button" data-open="d-dash">How it works</button><span class="tech">SQLite, Chart.js</span></p>
   </article></div>
   <div class="panel right" data-from="17.58" data-to="18.44"><article class="card small" data-at="p-auction">
-    <h3 data-words>Every bank auction in the state, on one map</h3>
-    <p>Three auction sites scraped each morning, scored against the district median.</p>
-    <p class="fact"><b>1,266</b> properties across 47 districts</p>
+    <h3 data-words>Bank auctions across the state, on one map</h3>
+    <p>Three auction sites scraped each morning, compared with the district median where possible.</p>
+    <p class="fact"><b>1,266</b> properties in one run</p>
     <p class="row"><button class="more" type="button" data-open="d-auction">How it works</button><span class="tech">Scraping, Leaflet</span></p>
   </article></div>
 </section>
@@ -219,7 +219,7 @@
       <ol class="years">
         <li><b>2024</b><h3>Six months of folder sorting, done in two weeks</h3><p>2–3 lakh folders had to be matched to a spreadsheet by hand. I wrote a script that did it.</p></li>
         <li><b>2025</b><h3>New field, first month</h3><p>I had never used GIS software. Learned it in a month, then automated about 70% of the production pipeline.</p></li>
-        <li><b>2026</b><h3>Portals, agents and apps</h3><p>Tools a team uses every day. I have a B.Sc.-B.Ed. in Maths and Physics, and I’m doing a BCA alongside work.</p></li>
+        <li><b>2026</b><h3>Portals, agents and apps</h3><p>That’s what I build now. I have a B.Sc.-B.Ed. in Maths and Physics, and I’m doing a BCA alongside work.</p></li>
       </ol>
     </article>
     <img class="still" src="img/day/sunset.webp" width="1180" height="1080" loading="lazy" alt="Sunset over the city">
@@ -336,7 +336,7 @@
   </div>
   <div class="shots three phones">
     <figure class="shot"><button class="zoom" type="button"><img src="img/nest-plan.webp" alt="The day’s homes in Hindi, numbered in the order to visit them" width="540" height="1137" loading="lazy"></button><figcaption>The day’s homes, in the order to visit them.</figcaption></figure>
-    <figure class="shot"><button class="zoom" type="button"><img src="img/nest-camera.webp" alt="Camera on a shower head, with GPS accuracy and the items left on this floor" width="540" height="1137" loading="lazy"></button><figcaption>Each photo is tied to an item, a floor and a place.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/nest-camera.webp" alt="Camera on a shower head, with GPS accuracy and the items on this floor ticked off" width="540" height="1137" loading="lazy"></button><figcaption>Each photo is tied to an item, a floor and a place.</figcaption></figure>
     <figure class="shot"><button class="zoom" type="button"><img src="img/nest-list.webp" alt="Checklist of the whole house with finished items ticked in green" width="540" height="1137" loading="lazy"></button><figcaption>The whole house on one list. Green is done.</figcaption></figure>
   </div>
 </article>
@@ -426,7 +426,7 @@
   <div class="p-grid">
     <div class="p-copy">
       <p>Every property valuation has to quote the government’s minimum land rate for its area. The official portal only searches by name, and people in the field come back with a coordinate.</p>
-      <p>I wrote a harvester that keeps a local copy of every rate for all 41 districts, with history and the boundary of each colony. A pin now returns its rate in milliseconds without internet, plus live land-use, zone and khasra from the state GIS, and makes the map images that go with it. It is the first tool in the valuation industry that gives an up-to-date DLC rate straight from a coordinate.</p>
+      <p>I wrote a harvester that keeps a local copy of the state’s rates, district by district, with history and the boundary of each colony. A pin now returns its rate in milliseconds without internet, plus live land-use, zone and khasra from the state GIS, and makes the map images that go with it. It is the first tool in the valuation industry that gives an up-to-date DLC rate straight from a coordinate.</p>
     </div>
     <dl class="facts">
       <div><dt>Built with</dt><dd>Python, SQLite, ArcGIS REST, Pillow</dd></div>
@@ -435,7 +435,7 @@
     </dl>
   </div>
   <div class="shots two">
-    <figure class="shot"><button class="zoom" type="button"><img src="img/dlc-lookup.webp" alt="Rate lookup result for a coordinate in Jaipur" width="1199" height="900" loading="lazy"></button><figcaption>A pin near Albert Hall, Jaipur, and the rate it falls under.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/dlc-lookup.webp" alt="Rate lookup result for a coordinate in Jaipur" width="1199" height="688" loading="lazy"></button><figcaption>A pin near Albert Hall, Jaipur, and the rate it falls under.</figcaption></figure>
     <figure class="shot"><button class="zoom" type="button"><img src="img/zdp.webp" alt="Zonal development plan map image with a red pin" width="1600" height="900" loading="lazy"></button><figcaption>The plan map it draws for the same point, fully offline.</figcaption></figure>
   </div>
 </article>
@@ -473,7 +473,7 @@
   <div class="p-grid">
     <div class="p-copy">
       <p>36,000 case records sat in separate monthly spreadsheets. I loaded them into SQLite and built a dashboard on top: which clients are growing, which have gone quiet, how the month is tracking, which weekdays are busiest.</p>
-      <p>The alerts read like a colleague wrote them: “no cases from this client for 74 days, worth a call.”</p>
+      <p>The alerts read like a colleague wrote them: “no cases in the data for 74 days. Call to confirm the relationship is intact.”</p>
     </div>
     <dl class="facts">
       <div><dt>Built with</dt><dd>Python, SQLite, Chart.js</dd></div>
@@ -487,12 +487,12 @@
   </div>
 </article>
 </dialog>
-<dialog class="sheet" id="d-auction" aria-label="Every bank auction in the state, on one map">
+<dialog class="sheet" id="d-auction" aria-label="Bank auctions across the state, on one map">
 <button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head">
-    <h2>Every bank auction in the state, on one map</h2>
-    <p class="p-sub">Three auction sites scraped each morning, scored against the district median.</p>
+    <h2>Bank auctions across the state, on one map</h2>
+    <p class="p-sub">Three auction sites scraped each morning, compared with the district median where possible.</p>
   </header>
   <div class="p-grid">
     <div class="p-copy">
@@ -500,7 +500,7 @@
     </div>
     <dl class="facts">
       <div><dt>Built with</dt><dd>Python, Flask, BeautifulSoup, Leaflet</dd></div>
-      <div><dt>Last run</dt><dd>1,266 properties across 47 districts</dd></div>
+      <div><dt>Last run</dt><dd>1,266 properties</dd></div>
     </dl>
   </div>
   <figure class="shot"><button class="zoom" type="button"><img src="img/auctions.webp" alt="Auction list beside a map of Rajasthan" width="1199" height="900" loading="lazy"></button><figcaption>List and map side by side.</figcaption></figure>
@@ -527,7 +527,26 @@
 <script src="connect.js?v=20261223" defer></script>
 <script type="module">
 const root = document.documentElement, still = () => { root.className = 'flat'; return import('./app/flat.js'); };
-if (root.classList.contains('live')) import('./app/main.js').catch(still); else still();
+if (root.classList.contains('live')) { rehearse(); import('./app/main.js').catch(still); } else still();
+
+// The first card, the first photo and the first soft shadow make the browser build its own drawing programs, and the picture
+// stops for a moment. So one of each kind comes in once while the page is still loading, too faint to see.
+function rehearse() {
+  const box = document.createElement('div');
+  box.className = 'rehearsal';
+  box.inert = true;
+  for (const q of ['.panel.mid', '#p-visit .panel', '#about .panel', '#build .panel', '.board', '.ask-text', '.kite-tag']) {
+    const el = document.querySelector(q), host = document.createElement('div'), copy = el.cloneNode(true);
+    host.className = el.closest('section')?.className || '';
+    for (const x of [copy, ...copy.querySelectorAll('[id]')]) x.removeAttribute('id');
+    host.append(copy);
+    box.append(host);
+  }
+  document.body.append(box);
+  const photos = [...box.querySelectorAll('img:not(.still)')].map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); });
+  setTimeout(() => box.querySelectorAll('.panel').forEach(p => p.classList.add('on')), 40);
+  Promise.all([new Promise(r => setTimeout(r, 900)), ...photos]).then(() => setTimeout(() => box.remove(), 200));
+}
 </script>
 <script src="/visit.js?v=20261203" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8d06e799ebae47a8966e0bc18af4d934"}'></script>

@@ -280,14 +280,28 @@ void main() {
 }
 
 // ---- pictures and phone screens -------------------------------------------------------------------------------------------
+const blank = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
+const DECODE = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
+// some older Safari versions do not turn the picture over when asked to; one look at two pixels tells
+const turns = (async () => {
+  const two = await createImageBitmap(new ImageData(new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 255]), 1, 2), DECODE), c = blank(1, 2).getContext('2d');
+  c.drawImage(two, 0, 0);
+  return c.getImageData(0, 0, 1, 1).data[2] > 128;
+})().catch(() => false);
+
 export function picture(url) {
-  const t = new T.CanvasTexture(new OffscreenCanvas(1, 1));
+  const t = new T.CanvasTexture(blank(1, 1));
   t.colorSpace = T.NoColorSpace;
   t.anisotropy = 8;
   t.minFilter = T.LinearMipmapLinearFilter;
   t.flipY = false;
   // decoded away from the main thread, so scrolling never waits for a picture
-  fetch(url).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(i => { t.dispose(); t.image = i; t.needsUpdate = true; }).catch(() => {});
+  turns.then(async ok => {
+    let i;
+    if (ok) i = await createImageBitmap(await (await fetch(url)).blob(), DECODE);
+    else { i = new Image(); i.src = url; await i.decode(); t.flipY = true; }
+    t.dispose(); t.image = i; t.needsUpdate = true;
+  }).catch(() => {});
   return t;
 }
 
@@ -518,6 +532,7 @@ void main() {
     }), homes.length);
     this.mesh.frustumCulled = false;
     this.away = false;
+    this.clear = null;         // a place in front of which nobody flies: { x, z, r, low, high }
     this.m = new T.Matrix4();
     this.q = new T.Quaternion();
     this.e = new T.Euler();
@@ -531,9 +546,9 @@ void main() {
     if (this.away && (this.since += dt) > 7) this.away = false;
     this.birds.forEach((b, i) => {
       if (this.away && this.since > b.wait) {
-        // off they go: a steep climb, then a wide circle over the city
-        const a = now * (.55 + b.r * .25) + b.r * 6.28 + i, R = 5.5 + b.r * 5;
-        this.k.set(Math.cos(a) * R, 6.2 + b.r * 3.4 + Math.sin(now * .9 + i) * .4, Math.sin(a) * R * .55 - 4).sub(b.p);
+        // off they go: a steep climb, then a wide circle over the city, behind him
+        const a = now * (.55 + b.r * .25) + b.r * 6.28 + i, R = 5.5 + b.r * 5, back = this.clear ? this.clear.z - .3 - R * .55 : -4;
+        this.k.set(Math.cos(a) * R, 6.2 + b.r * 3.4 + Math.sin(now * .9 + i) * .4, Math.sin(a) * R * .55 + back).sub(b.p);
         b.v.addScaledVector(this.k, dt * 1.9).multiplyScalar(Math.exp(-dt * 1.15));
         b.up += (1 - b.up) * Math.min(dt * 9, 1);
       } else if (b.p.distanceToSquared(b.home) > .0004) {
@@ -543,6 +558,12 @@ void main() {
         if (d < .06) { b.p.lerp(b.home, Math.min(dt * 8, 1)); b.v.multiplyScalar(.8); }
         b.up += ((d < .25 ? 0 : 1) - b.up) * Math.min(dt * 5, 1);
       } else { b.up += (0 - b.up) * Math.min(dt * 6, 1); b.v.set(0, 0, 0); }
+      // in front of his face they swerve to the side they are on: small birds across it look like marks on the skin
+      const c = this.clear;
+      if (c && b.up > .02 && b.p.y > c.low && b.p.y < c.high && b.p.z > c.z) {
+        const dx = b.p.x - c.x, near = 1 - Math.abs(dx) / c.r;
+        if (near > 0) b.v.x += (Math.abs(dx) > .25 ? Math.sign(dx) : i % 2 ? 1 : -1) * (.85 + near) * 34 * dt;
+      }
       b.p.addScaledVector(b.v, dt);
       b.flap += dt * (15 + b.r * 5 + Math.max(b.v.y, 0) * 3) * (b.up > .05 ? 1 : 0);
       const flat = Math.hypot(b.v.x, b.v.z);

@@ -298,9 +298,13 @@ function watchForm() {
 }
 
 // ---- one frame -------------------------------------------------------------------------------------------------------------------------------------------------
-let last = 0, tick = 0;
+let last = 0, tick = 0, used = 0, skip = false;
+for (const e of ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchmove']) addEventListener(e, () => { used = performance.now(); }, { passive: true });
 function frame(ms) {
   requestAnimationFrame(frame);
+  // nobody touched anything for half a minute: every second frame is enough, and the fan stays quiet
+  const resting = ms - used > 30000 && act.t < 0;
+  if (resting && (skip = !skip)) return;
   const gap = ms / 1000 - last;
   last = ms / 1000;
   if (paused) return;
@@ -315,6 +319,9 @@ function frame(ms) {
   sway.y.to(live ? pointer.y : Math.sin(now * .31) * .2, dt);
   path.at(t, { x: sway.x.x, y: sway.y.x });
   world.big.pixel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / (H * renderer.getPixelRatio());
+  // one step of getting the later scenes ready. It borrows the light and the shadow map, so it comes before this frame sets both
+  const ahead = warm.length > 0 && (act.t < 0 || act.t > 4 || t > .06);
+  if (ahead) warm.shift()();
 
   if (started) {
     playOpening(dt);
@@ -352,14 +359,13 @@ function frame(ms) {
   }
 
   const s = world.shade(t, camera, path);
-  if (s && (quality > .72 || tick++ % 2 === 0)) world.sun.render(renderer, world.scene, ...s);
+  if (s && (ahead || quality > .72 || tick++ % 2 === 0)) world.sun.render(renderer, world.scene, ...s);
   renderer.setViewport(0, 0, W, H);
-  if (warm.length && (act.t < 0 || act.t > 4 || t > .06)) warm.shift()();
   renderer.setClearColor(0, 1);
   renderer.clear();
   renderer.render(world.scene, camera);
   solid();
-  if (started) judge(gap);
+  if (started && !resting) judge(gap);
 }
 
 // the canvas can be see-through (his copy above the form needs that); the finished picture must not be
@@ -486,7 +492,7 @@ async function start() {
   // everything further down gets ready while you look at the first screen
   warm.push(() => world.snapshots());
   for (const z of world.zones) for (const part of portions(z)) warm.push(warmUp(() => sendAhead(z, part)));
-  warm.push(makeHolder);
+  warm.push(makeHolder, () => { if (holder.asleep) holder.rehearse(renderer, world.sun, now); });
   for (const p of world.pictures) warm.push(() => { if (p.image?.width > 1) renderer.initTexture(p); });
 }
 
