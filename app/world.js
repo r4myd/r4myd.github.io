@@ -690,10 +690,11 @@ export class World {
   }
 
   playRoof(t, dt, now) {
-    const f = this.flyer, side = this.narrow ? .5 : 1, cyc = now * .9, pull = Math.sin(cyc * 2.2), k = this.kiteAt;
+    const f = this.flyer, cyc = now * .9, pull = Math.sin(cyc * 2.2), k = this.kiteAt;
     // the kite climbs when he pulls and slides when he lets go
     this.tug.to(Math.max(0, pull) * .8, dt);
-    k.set((3.6 + Math.sin(cyc * .5) * 1.5 + Math.sin(cyc * 1.1) * .4) * side, 6.2 + Math.sin(cyc * .7) * .5 + this.tug.x * .7 + smooth(20.3, 21, t) * 1.7, Z.roof - 5.5);
+    const n = this.narrow, up = smooth(20.3, 21, t);
+    k.set((n ? .9 + up * .6 : 3.6) + Math.sin(cyc * .5) * (n ? .5 : 1.5) + Math.sin(cyc * 1.1) * (n ? .2 : .4), (n ? 4.35 : 5.45) + Math.sin(cyc * .7) * .4 + this.tug.x * .6 + up * (n ? 2 : 2.45), Z.roof - 5.5);
     this.hero2.position.copy(k);
     this.hero2.rotation.set(-.35, -.25 + Math.sin(cyc * .8) * .2, -Math.cos(cyc * .5) * .32 - Math.cos(cyc * 1.1) * .18);
     this.hero2.material.uniforms.uGust.value = this.tug.x * .6;

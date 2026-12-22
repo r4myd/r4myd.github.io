@@ -20,9 +20,11 @@
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=20261223">
 <script>
-// the 3D world needs WebGL 2; without it, or if you asked for less motion, the same page comes as still pictures
+// the 3D world needs WebGL 2; without it, on a slow line, or if you asked for less motion, the same page comes as still pictures
 (function (d) {
   var ok = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'DecompressionStream' in window && 'OffscreenCanvas' in window && 'WebGL2RenderingContext' in window;
+  var line = navigator.connection;
+  if (line && (line.saveData || /2g|3g/.test(line.effectiveType))) ok = false;
   d.className = ok ? 'live early' : 'flat';
 })(document.documentElement);
 </script>
@@ -457,7 +459,7 @@
   </div>
   <div class="shots two narrow">
     <figure class="shot"><button class="zoom" type="button"><img src="img/ext-popup.webp" alt="Extension popup with one tile per portal" width="900" height="1058" loading="lazy"></button><figcaption>One extension, one tile per portal.</figcaption></figure>
-    <figure class="shot"><button class="zoom" type="button"><img src="img/icici-filler.webp" alt="Section-by-section fill panel on a portal" width="987" height="537" loading="lazy"></button><figcaption>Section by section, with a count of the fields it will fill.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/fill-panel.webp" alt="Section-by-section fill panel on a portal" width="987" height="336" loading="lazy"></button><figcaption>Section by section, with a count of the fields it will fill.</figcaption></figure>
   </div>
 </article>
 </dialog>
@@ -523,7 +525,10 @@
 </dialog>
 
 <script src="connect.js?v=20261223" defer></script>
-<script type="module">if (document.documentElement.classList.contains('live')) import('./app/main.js'); else import('./app/flat.js');</script>
+<script type="module">
+const root = document.documentElement, still = () => { root.className = 'flat'; return import('./app/flat.js'); };
+if (root.classList.contains('live')) import('./app/main.js').catch(still); else still();
+</script>
 <script src="/visit.js?v=20261203" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8d06e799ebae47a8966e0bc18af4d934"}'></script>
 </body>

@@ -28,10 +28,11 @@ const TRACK = [
 ];
 
 const marks = Object.fromEntries([...new Set(TRACK.map(k => k[0]))].map(id => [id, document.getElementById(id)]));
-let track = [], W = 0, H = 0;
+let track = [], W = 0, H = 0, askTop = 0;
 
 function measure() {
   const y0 = scrollY, end = root.scrollHeight - innerHeight;
+  askTop = $('.ask-text').getBoundingClientRect().top + y0;
   track = TRACK.map(([id, share, t]) => {
     const r = marks[id].getBoundingClientRect(), top = r.top + y0;
     if (id !== 'contact') return [top + share * r.height, t];
@@ -44,6 +45,14 @@ function moment(y) {
   while (i < track.length - 2 && y > track[i + 1][0]) i++;
   const [a, b] = [track[i], track[i + 1]];
   return a[1] + (b[1] - a[1]) * clamp((y - a[0]) / Math.max(b[0] - a[0], 1));
+}
+
+// the other way round: where on the page a moment is
+function place(t) {
+  let i = 0;
+  while (i < track.length - 2 && t > track[i + 1][1]) i++;
+  const [a, b] = [track[i], track[i + 1]];
+  return a[0] + (b[0] - a[0]) * clamp((t - a[1]) / (b[1] - a[1] || 1));
 }
 
 // ---- text: panels come in and go out with the clock -------------------------------------------------------------------------
@@ -63,7 +72,7 @@ function show(t) {
   }
   root.classList.toggle('night', t > 21.36);
   root.classList.toggle('busy', t > 12.5 && t < 18.55 || t > 1.2 && t < 2.5);
-  root.classList.toggle('late', t > 22.15);
+  root.classList.toggle('late', t > 22.15 || t > 21.6 && scrollY > askTop - 64);           // the header makes room for the last heading
 }
 
 function clockFace(hour, share) {
@@ -96,12 +105,14 @@ function flat() {
 let renderer, paused = false;
 try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false, failIfMajorPerformanceCaveat: true }); } catch (e) { flat(); throw e; }
 renderer.autoClear = false;
+renderer.outputColorSpace = 'srgb-linear';       // the shaders write finished colours themselves, so one program serves the screen and the textures
 const camera = new T.PerspectiveCamera(30, 1, .1, 400), path = new Path(camera), world = new World(renderer);
 const ray = new T.Raycaster(), at = new T.Vector3(), face = { x: 0, y: 0, u: 1 }, sway = { x: new Spring(0, 30, 9), y: new Spring(0, 30, 9) };
 const clock = new Spring(0, 70, 16.7), pointer = { x: 0, y: 0, px: -1, py: -1, moved: 0 };
 let quality = 1, most = 1, holder = null, lenis = null, started = false, now = 0, slow = 0, crawl = 0, warm = [];
 
 function resize() {
+  const t = started ? moment(scrollY) : 99, was = [W, H];
   W = canvas.clientWidth; H = canvas.clientHeight;
   most = Math.min(devicePixelRatio || 1, touch ? 1.75 : 1.5);
   renderer.setPixelRatio(most * quality);
@@ -111,6 +122,8 @@ function resize() {
   path.fit(W, H);
   measure();
   fitHolder();
+  // turn the phone or pull the window: you stay at the same moment of the day
+  if (t < 21.9 && (W !== was[0] || !touch && H !== was[1])) { const y = place(t); lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); clock.set(t); }
 }
 
 const board = $('.board'), hold = $('.holder');
@@ -223,7 +236,7 @@ function playOpening(dt) {
 }
 
 // ---- names on the kites ---------------------------------------------------------------------------------------------------------------------------
-const tags = $$('.kite-tag'), jobs = $$('.jobs li'), wind = { last: -9 };
+const tags = $$('.kite-tag'), jobs = $$('.jobs li'), wind = { last: -9 }, tagWide = [];
 world.gustAt = -1;
 function pickKite(i) {
   world.gustAt = i;
@@ -242,7 +255,8 @@ function placeTags(t) {
   world.fleet.forEach((f, i) => {
     at.copy(f.k.position); at.y -= f.k.scale.y * .66;
     at.project(camera);
-    tags[i].style.transform = `translate3d(${((at.x * .5 + .5) * W).toFixed(1)}px, ${((-at.y * .5 + .5) * H).toFixed(1)}px, 0) translate(-50%, 0)`;
+    const half = (tagWide[i] ||= tags[i].offsetWidth) / 2 + 12;
+    tags[i].style.transform = `translate3d(${clamp((at.x * .5 + .5) * W, half, W - half).toFixed(1)}px, ${((-at.y * .5 + .5) * H).toFixed(1)}px, 0) translate(-50%, 0)`;
   });
   // left alone, the wind goes from kite to kite
   if (now - wind.last > 3.2) { wind.last = now; pickKite((world.gustAt + 1) % tags.length); }
@@ -265,14 +279,19 @@ function watchForm() {
   form.addEventListener('focusin', read);
   form.addEventListener('input', read);
   form.addEventListener('focusout', () => { holder.actor.steady = null; });
+  // the page keeps its height when the long form turns into a short thank-you, so nothing jumps
+  form.addEventListener('submit', () => { board.style.minHeight = `${board.offsetHeight}px`; holder.tall = form.offsetHeight; holder.actor.steady = 'think'; });
   form.addEventListener('change', e => { if (e.target.name === 'kind') { holder.actor.mood(e.target.value === 'hire' ? 'wow' : 'happy', 1.1); holder.tap = .8; } });
   new MutationObserver(() => {
     const done = $('.sent', board);
     if (!done || holder.sent) return;
     holder.sent = true;
+    done.animate([{ height: `${holder.tall}px`, easing: 'cubic-bezier(.5, 0, .2, 1)' }, { height: `${done.offsetHeight}px` }], 900);
     holder.actor.steady = 'happy';
     holder.actor.mood('laugh', 2.6);
-    const r = done.getBoundingClientRect();
+    // his face belongs in the picture now
+    const r = done.getBoundingClientRect(), y = r.top + scrollY - H * .46;
+    if (Math.abs(y - scrollY) > 60) lenis ? lenis.scrollTo(y, { duration: 1.2 }) : scrollTo({ top: y, behavior: 'smooth' });
     ray.setFromCamera({ x: (r.left + r.width / 2) / W * 2 - 1, y: .1 }, camera);
     world.send(ray.ray.at(7, new T.Vector3()));
   }).observe(board, { childList: true });
@@ -335,7 +354,7 @@ function frame(ms) {
   const s = world.shade(t, camera, path);
   if (s && (quality > .72 || tick++ % 2 === 0)) world.sun.render(renderer, world.scene, ...s);
   renderer.setViewport(0, 0, W, H);
-  if (warm.length && !act.busy && (act.t < 0 || act.t > 4)) warm.shift()();
+  if (warm.length && (act.t < 0 || act.t > 4 || t > .06)) warm.shift()();
   renderer.setClearColor(0, 1);
   renderer.clear();
   renderer.render(world.scene, camera);
@@ -368,6 +387,38 @@ const warmUp = fn => () => {
   fn();
   renderer.setScissorTest(false);
 };
+
+// a scene goes to the graphics chip in small portions: that is a few milliseconds each instead of one long wait
+function portions(z) {
+  const all = [];
+  let part = null, n = 1e9;
+  z.g.traverse(o => {
+    if (!o.isMesh) return;
+    if (n > 14000) { all.push(part = new Set()); n = 0; }
+    part.add(o);
+    n += o.geometry.attributes.position.count;
+  });
+  return all;
+}
+function sendAhead(z, part) {
+  const zones = world.zones.map(o => o.g.visible), was = [];
+  world.zones.forEach(o => { o.g.visible = o === z; });
+  world.scene.traverse(o => { if (o.isMesh && !part.has(o)) { was.push([o, 'mask', o.layers.mask]); o.layers.mask = 0; } });
+  z.g.traverse(o => {
+    if (o !== z.g && !o.visible) { was.push([o, 'visible', false]); o.visible = true; }
+    if (!part.has(o)) return;
+    if (o.isInstancedMesh && o.count > 1) { was.push([o, 'count', o.count]); o.count = 1; }
+    if (!o.frustumCulled) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    was.push([o, 'frustumCulled', true]);
+    o.frustumCulled = false;
+  });
+  renderer.render(world.scene, camera);
+  const s = world.shade((z.from + Math.min(z.to, 23)) / 2, camera, path);
+  if (s) world.sun.render(renderer, world.scene, ...s);
+  for (const [o, k, v] of was) if (k === 'mask') o.layers.mask = v; else o[k] = v;
+  world.zones.forEach((o, i) => { o.g.visible = zones[i]; });
+}
 
 // ---- detail pages, pictures in full size --------------------------------------------------------------------------------------------------------------------------
 function dialogs() {
@@ -434,14 +485,14 @@ async function start() {
   await Promise.all([renderer.compileAsync(world.scene, camera).catch(() => {}), world.sun.prepare(renderer, world.scene)]);
   // everything further down gets ready while you look at the first screen
   warm.push(() => world.snapshots());
-  for (const z of world.zones) warm.push(warmUp(() => { const was = world.zones.map(o => o.g.visible); world.zones.forEach(o => { o.g.visible = o === z; }); renderer.render(world.scene, camera); const s = world.shade((z.from + Math.min(z.to, 23)) / 2, camera, path); if (s) world.sun.render(renderer, world.scene, ...s); world.zones.forEach((o, i) => { o.g.visible = was[i]; }); }));
+  for (const z of world.zones) for (const part of portions(z)) warm.push(warmUp(() => sendAhead(z, part)));
   warm.push(makeHolder);
   for (const p of world.pictures) warm.push(() => { if (p.image?.width > 1) renderer.initTexture(p); });
 }
 
 // where to scroll to for a moment on the clock, and what the clock says now (used by the check scripts)
 window.__now = () => clock.x;
-window.__at = t => { let i = 0; while (i < track.length - 2 && t > track[i + 1][1]) i++; const [a, b] = [track[i], track[i + 1]]; return a[0] + (b[0] - a[0]) * clamp((t - a[1]) / (b[1] - a[1] || 1)); };
+window.__at = place;
 
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); flat(); });
 start().catch(e => { console.error(e); flat(); });

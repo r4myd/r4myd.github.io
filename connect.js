@@ -119,7 +119,8 @@
       say('agent', res.reply);
       history.push({ role: 'agent', text: res.reply });
       if (res.booking) showBooking(res.booking);
-      input.focus({ preventScroll: true });
+      // on a phone the keyboard would come up and cover the answer
+      if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
     };
 
     const showBooking = b => {
