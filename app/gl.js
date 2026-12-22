@@ -183,6 +183,17 @@ export class SunShadow {
     this.bias = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
   }
 
+  // have the shadow programs built in the background, so the first real frame does not wait for them
+  prepare(renderer, scene) {
+    const was = [];
+    scene.traverse(o => { const twin = o.isMesh && o.material.userData.shadow; if (twin) { was.push([o, o.material]); o.material = twin; } });
+    renderer.setRenderTarget(this.target);
+    const done = renderer.compileAsync(scene, this.cam).catch(() => {});
+    renderer.setRenderTarget(null);
+    for (const [o, m] of was) o.material = m;
+    return done;
+  }
+
   // centre and radius: the part of the world that needs shadows right now
   render(renderer, scene, centre, radius) {
     const { cam } = this;

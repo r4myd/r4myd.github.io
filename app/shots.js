@@ -17,7 +17,7 @@ export const SHOTS = [
   { t: 2, eye: [-.08, 1.00, -8.4], look: [0, .66, -18], fov: 42 },
   { t: 3, at: [-.4, 1.5, S - 1.2], yaw: 13, up: 8, w: 8.6, h: 4.6, fov: 32, box: RIGHT, n: { at: [-1.75, 1.5, S - 1.4], yaw: 6, w: 4.6 } },
   { t: 4, at: [-1.2, 1.4, S - 1.2], yaw: 24, up: 6, w: 6.6, h: 3.9, fov: 32, box: RIGHT, n: { at: [-1.7, 1.75, S - 1.4], yaw: 12, w: 4.3 } },
-  { t: 5, at: [1.3, 1.5, S - 1.2], yaw: -11, up: 8, w: 8.0, h: 4.4, fov: 32, box: RIGHT, n: { at: [1.85, 1.7, S - 1.6], yaw: -4, w: 5.9 } },
+  { t: 5, at: [1.3, 1.5, S - 1.2], yaw: -11, up: 8, w: 8.0, h: 4.4, fov: 32, box: RIGHT, n: { at: [1.6, 1.7, S - 1.6], yaw: -4, w: 6.5 } },
   { t: 5.5, eye: [2.6, 4.6, S - 5], look: [0, 1.5, H], fov: 34 },
   { t: 6, at: [.6, 1.35, H], yaw: 22, up: 9, w: 8.0, h: 4.7, fov: 30, box: RIGHT, n: { at: [0, 1.3, H], w: 5.6 } },
   { t: 7, at: [-.1, .85, H + 1.1], yaw: 10, up: 6, w: 3.6, h: 2.5, fov: 30, box: RIGHT, n: { w: 3.0 } },
@@ -28,14 +28,14 @@ export const SHOTS = [
   { t: 11.55, eye: [-1.6, 7.0, H - 4], look: [0, 3.4, Z.mahal], fov: 34 },
   { t: 12, at: [0, 3.2, Z.mahal], yaw: 0, up: 5, w: 11.6, h: 7.6, fov: 30, box: RIGHT, n: { w: 10.2 } },
   ...[[-3.05, 1.52], [0, 1.52], [3.05, 1.52], [3.05, 3.02], [0, 3.02], [-3.05, 3.02]].map(([x, y], i) => (
-    { t: 13 + i, at: [x, y + .55, Z.mahal + 1.4], yaw: i % 2 ? -9 : 9, up: 3, w: 3.7, h: 2.7, fov: 30, box: i % 2 ? LEFT : RIGHT, n: { at: [x, y + .5, Z.mahal + 1.4], yaw: i % 2 ? -5 : 5, w: 3.0 } })),
+    { t: 13 + i, at: [x, y + .55, Z.mahal + 1.4], yaw: i % 2 ? -9 : 9, up: 3, w: 3.7, h: 2.7, fov: 30, box: i % 2 ? LEFT : RIGHT, n: { at: [x, y + .5, Z.mahal + 1.4], yaw: i % 2 ? -5 : 5, w: 3.5 } })),
   { t: 18.5, eye: [0, 7.6, Z.mahal + 9.5], look: [1.0, 9.6, Z.mahal - 6], fov: 36 },
   { t: 19, at: [0, 12.6, Z.kites], yaw: 0, up: -10, w: 13, h: 8, fov: 36, box: RIGHT, n: { at: [0, 12.9, Z.kites], w: 8.6, box: [0, .08, 1, .50] } },
   { t: 20, at: [.9, 3.35, Z.roof + .6], yaw: 16, up: 6, w: 6.0, h: 3.5, fov: 32, box: LEFT, n: { at: [.75, 3.35, Z.roof + .6], w: 3.6 } },
   { t: 21, at: [1.0, 4.1, Z.roof + .6], yaw: -14, up: 1, w: 7.0, h: 4.9, fov: 32, box: LEFT, n: { at: [1.1, 4.2, Z.roof + .6], w: 4.4 } },
   { t: 21.5, eye: [0, 7.6, Z.roof - 1], look: [0, 3.4, Z.lake - 14], fov: 36 },
-  { t: 22, eye: [0, 1.9, Z.lake - 1.7], look: [0, 2.2, Z.lake - 18.5], fov: 34, n: { fov: 50 } },
-  { t: 23, eye: [0, 2.3, Z.lake - 2.1], look: [0, 6.4, Z.lake - 18.5], fov: 36, n: { fov: 50 } },
+  { t: 22, eye: [0, 1.9, Z.lake - 1.7], look: [0, 6.1, Z.lake - 18.5], fov: 38, n: { look: [0, 3.4, Z.lake - 18.5], fov: 50 } },
+  { t: 23, eye: [0, 2.3, Z.lake - 2.1], look: [0, 11.2, Z.lake - 18.5], fov: 36, n: { look: [0, 14, Z.lake - 18.5], fov: 48 } },
 ];
 
 export class Path {

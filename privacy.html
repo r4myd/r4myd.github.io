@@ -1,29 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy – Ram Yadav</title>
 <meta name="description" content="How this portfolio handles your data: no cookies, no ads, and only what you choose to send.">
 <meta name="robots" content="index,follow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=20261006b">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261223">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/img/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
-<header class="legal-top">
-  <div class="wrap">
-    <div class="bar"><a href="./">Ram Yadav</a><a href="./">← Back to the portfolio</a></div>
-    <h1>Privacy</h1>
-    <p class="updated">Last updated 3 December 2026</p>
-  </div>
+<header class="top">
+  <a class="mark-name" href="./">Ram Yadav</a>
+  <span></span>
+  <nav>
+    <a href="./#work">Work</a>
+    <a href="./#build">Services</a>
+    <a href="./#about">About</a>
+    <a href="jobagent/#ask">Hiring?</a>
+    <a class="btn small" href="./?kind=project#contact">Start a project</a>
+  </nav>
 </header>
-<main class="wrap legal">
+<div class="hero low">
+  <picture class="scene"><source media="(max-aspect-ratio: 86/100)" srcset="img/day/city-tall.webp"><img src="img/day/city.webp" width="1600" height="900" alt=""></picture><div class="sky" aria-hidden="true"><svg class="fly " style="--x:8%;--y:15%;--s:74px;--t:9s" viewBox="0 0 100 200" aria-hidden="true"><path class="thread" d="M50 60C30 220 -40 420 -160 640"/><path fill="#d6336c" d="M50 2 96 44H50zM50 86 4 44h46z"/><path fill="#ffd43b" d="M50 2 4 44h46zM50 86 96 44H50z"/><path fill="#d6336c" d="m50 80 11 17H39z"/><path class="spar" d="M50 2v84M4 44Q50 6 96 44"/></svg><svg class="fly " style="--x:37%;--y:11%;--s:46px;--t:11s;--l:-4s" viewBox="0 0 100 200" aria-hidden="true"><path class="thread" d="M50 60C30 220 -40 420 -160 640"/><path fill="#17757a" d="M50 2 96 44H50zM50 86 4 44h46z"/><path fill="#fdf0df" d="M50 2 4 44h46zM50 86 96 44H50z"/><path fill="#17757a" d="m50 80 11 17H39z"/><path class="spar" d="M50 2v84M4 44Q50 6 96 44"/></svg><svg class="fly " style="--x:88%;--y:13%;--s:56px;--t:10s;--l:-7s" viewBox="0 0 100 200" aria-hidden="true"><path class="thread" d="M50 60C30 220 -40 420 -160 640"/><path fill="#e8590c" d="M50 2 96 44H50zM50 86 4 44h46z"/><path fill="#fdf0df" d="M50 2 4 44h46zM50 86 96 44H50z"/><path fill="#e8590c" d="m50 80 11 17H39z"/><path class="spar" d="M50 2v84M4 44Q50 6 96 44"/></svg></div>
+  <h1>Privacy</h1>
+  <p>Last updated 23 December 2026</p>
+</div>
+<main class="legal">
 <p>This site is a personal portfolio. It has no sign-up, no cookies and no advertising. This page explains what happens when you visit and when you use the contact form or the fit check.</p>
 
 <h2>What I collect</h2>
@@ -39,15 +45,13 @@
 <p>Loading any web page means your browser asks some servers for files. These services receive your IP address and basic browser details as part of that request, under their own privacy policies:</p>
 <ul>
   <li><strong>GitHub Pages</strong> hosts the site. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</li>
-  <li><strong>Google Fonts</strong> serves the typefaces. <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</li>
-  <li><strong>jsDelivr</strong> serves the 3D library used in the header. <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr’s privacy policy</a>.</li>
   <li><strong>Cloudflare</strong> runs the form, the agent chat, the fit check and the visitor counts. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li>
   <li><strong>Google Gemini</strong> answers the agent chat and writes the fit-check summary. <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</li>
   <li><strong>Telegram</strong> carries contact messages to my phone. <a href="https://telegram.org/privacy">Telegram’s privacy policy</a>.</li>
 </ul>
 
 <h2>Storage in your browser</h2>
-<p>The site stores two small things in your browser: a flag in session storage so the start-up animation plays only once per visit, and your light or dark theme choice if you use the switch. Neither is a cookie, and neither is sent anywhere.</p>
+<p>The site stores one small thing in your browser: a flag in session storage, so the opening animation plays only once per visit. It isn’t a cookie, and it isn’t sent anywhere.</p>
 
 <h2>If you write to me</h2>
 <p>If you write to me by email or through the form, I use your email address and message only to reply and to discuss the work you asked about. I don’t add you to any list, and I don’t share your details with anyone. Ask me to delete our conversation at any time and I will.</p>
@@ -57,9 +61,8 @@
 
 <h2>Contact</h2>
 <p>Questions about this policy: <a href="mailto:shriyadav1500@gmail.com">shriyadav1500@gmail.com</a></p>
-
 </main>
-<footer class="wrap foot">
+<footer class="foot">
   <p>© 2026 Ram Yadav</p>
   <nav class="foot-links"><a href="./">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
 </footer>

@@ -2,7 +2,7 @@
 // t is the page's own clock: whole numbers are the stops of the page (see shots.js), and the page scrolls between them.
 import * as T from './vendor/three.js';
 import { loadPack, loadLines, light, SunShadow } from './gl.js';
-import { plaster, makeSky, makeHills, makeGround, makeWater, picture, screen, kite, Thread, Pigeons, Petals, tick, bunting, paint } from './city.js';
+import { plaster, makeSky, makeHills, makeGround, makeWater, picture, screen, kite, Thread, Pigeons, Petals, tick, bunting, paint, lantern } from './city.js';
 import { setHour, sky } from './day.js';
 import { Ram } from './ram.js';
 import { Actor, Spring } from './actor.js';
@@ -19,8 +19,10 @@ const HOURS = [[0, 6.35], [1, 7.1], [3, 8.8], [5, 10.4], [6, 11.2], [11, 13.2], 
 // stop, where the sun (later the moon) stands, its size, its glow, its colour and strength
 const DISC = [
   [0, .148, .098, .088, 1, '#ffc27a', 1.45], [.9, .06, .36, .11, .8, '#fff0d0', 1.5], [2, -.3, 1.2, .06, .5, '#fff4e0', 1.5], [12, .5, 1.2, .06, .4, '#fff4e0', 1.5], [19, .9, .42, .09, .8, '#ffd28e', 1.5],
-  [20, .30, .150, .105, 1, '#ff9f4c', 1.4], [21, .17, .085, .118, 1, '#ff7a3a', 1.35], [21.45, .17, -.24, .118, .5, '#ff6a40', 1.2], [21.5, -.42, .10, .046, .2, '#e8edff', 1.1], [22, -.40, .33, .046, .30, '#e8edff', 1.15], [23, -.30, .60, .046, .35, '#e8edff', 1.2],
+  [20, .30, .150, .105, 1, '#ff9f4c', 1.4], [21, .17, .085, .118, 1, '#ff7a3a', 1.35], [21.45, .17, -.24, .118, .5, '#ff6a40', 1.2], [21.5, -.42, .10, .046, .2, '#e8edff', 1.1], [22, .045, .475, .046, .30, '#e8edff', 1.15], [23, -.30, .60, .046, .35, '#e8edff', 1.2],
 ].map(k => { k[5] = new T.Color(k[5]); return k; });
+// on a tall window the moon hangs beside his head, clear of the words
+const DISC_TALL = DISC.map(k => (k[0] < 22 ? k : [k[0], ...(k[0] === 22 ? [-.13, .20] : [-.075, .80]), ...k.slice(3)]));
 
 function along(keys, t) {
   let i = 0;
@@ -82,6 +84,7 @@ export class World {
     this.zones = [];
     this.pictures = [];
     this.now = 0;
+    this.eyes = { x: 0, y: 0 };                 // where the pointer is, for everyone who looks at it
     this.sky = makeSky();
     this.hills = makeHills([[-150, 1, 21, 1.2, .22, 46], [-104, 0, 13, 4.1, .5, 0], [-72, -1, 7, 7.7, .8, 0]]);
     this.ground = makeGround();
@@ -459,7 +462,8 @@ export class World {
     put(m.palace, 0, 0, Z.lake - 19.5, 1.62);
     this.boats = [put(m.boat, -4.6, .02, Z.lake - 9, 1.5, .4), put(m.boat, 5.4, .02, Z.lake - 11.5, 1.5, 2.7)];
     // paper lanterns drift up all evening; small clay lamps float near the steps
-    this.lamps = new T.InstancedMesh(m.lantern, this.mat, 34);
+    const paper = lantern();
+    this.lamps = new T.InstancedMesh(paper, this.mat, 34);
     this.lampData = Array.from({ length: 34 }, (_, i) => ({ x: ((i * 7.9) % 30) - 15, z: Z.lake - 6.5 - (i * 4.7) % 22, y: (i * 2.3) % 15, v: .22 + (i % 5) * .035, s: .8 + (i % 4) * .18, p: i * 1.3 }));
     this.lamps.frustumCulled = false;
     this.lamps.castsShadow = false;
@@ -469,11 +473,23 @@ export class World {
     this.diyas.frustumCulled = false;
     this.diyas.castsShadow = false;
     z.add(this.diyas);
-    this.wish = { m: new T.Mesh(m.lantern, this.mat), t: -1 };          // the lantern that carries your message
+    this.wish = { m: new T.Mesh(paper, this.mat), t: -1 };          // the lantern that carries your message
     this.wish.m.visible = false;
     this.wish.m.castsShadow = false;
     z.add(this.wish.m);
     this.o = new T.Object3D();
+    // the last picture of the day: he leaves with a lantern
+    const f = this.floater = new Figure(...this.small);
+    f.root.scale.setScalar(.20);
+    // lit by the lantern above him, not by the moon
+    const warm = { uSunDir: V(.22, .74, .62).normalize(), uSunCol: new T.Color('#ffc07a').multiplyScalar(1.65), uSkyCol: new T.Color('#ffb478').multiplyScalar(.85), uGroundCol: new T.Color('#6a74cc').multiplyScalar(.60) };
+    f.root.traverse(o => { if (o.isMesh) for (const k in warm) o.material.uniforms[k] = { value: warm[k] }; });
+    f.ram.shared?.uFill.value.setRGB(.34, .24, .16);
+    this.balloon = new T.Mesh(lantern(36), this.mat);
+    this.balloon.castsShadow = false;
+    this.strings = [0, 1].map(() => new Thread(14, '#ffe2b0', 1.4));
+    this.bye = new Spring(0, 60, 9);
+    z.add(f.root, this.balloon, ...this.strings.map(s => s.mesh));
   }
 
   // ---- one frame --------------------------------------------------------------------------------------------------------------
@@ -482,7 +498,7 @@ export class World {
     light.uTime.value = now % 1000;
     const [ha, hb, hk] = along(HOURS, t);
     setHour(this.hour = this.hourOverride ?? mix(ha[1], hb[1], hk));
-    const [a, b, k] = along(DISC, t);
+    const [a, b, k] = along(this.narrow ? DISC_TALL : DISC, t);
     sky.uDisc.value.set(mix(a[1], b[1], k), mix(a[2], b[2], k) + (this.sunDown || 0), -1).normalize();
     sky.uDiscSize.value = mix(a[3], b[3], k);
     sky.uGlow.value = mix(a[4], b[4], k);
@@ -501,7 +517,7 @@ export class World {
     if (this.mahalZone.visible) this.playMahal(t, dt, now);
     if (this.kiteZone.visible) this.playKites(t, dt, now);
     if (this.roofZone.visible) this.playRoof(t, dt, now);
-    if (this.lakeZone.visible) this.playLake(t, dt, now);
+    if (this.lakeZone.visible) { this.playLake(t, dt, now); this.playGoodbye(t, dt, now, cam); }
   }
 
   playHero(t, dt, now) {
@@ -731,6 +747,41 @@ export class World {
       w.m.scale.setScalar(1.5 * smooth(0, .8, k));
     }
     if (u.z >= 0) { u.z += dt; if (u.z > 5) u.z = -99; }
+  }
+
+  playGoodbye(t, dt, now, cam) {
+    const k = smooth(22.18, 22.98, t), f = this.floater, b = this.balloon, n = this.narrow;
+    f.root.visible = b.visible = k > 0;
+    this.strings.forEach(s => { s.mesh.visible = k > 0; });
+    if (!k) return;
+    // he hangs in a fixed spot of the picture, so he is never behind the form
+    const p = (this.spot ||= V(0, 0, 0)).set(n ? .02 : -.30, mix(-2.3, n ? -.16 : -.10, k) + Math.sin(now * .55) * .035, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(n ? 6.6 : 7.4).add(cam.position);
+    const lean = Math.sin(now * .8) * .10, u = .20;
+    f.root.position.copy(p);
+    f.root.rotation.set(-.10, .22 + Math.sin(now * .4) * .30, lean, 'YXZ');
+    f.root.updateMatrixWorld(true);
+    b.position.set(0, 5.0, 0).applyMatrix4(f.root.matrixWorld);
+    b.position.x += Math.sin(now * .8 + .9) * .05;
+    b.rotation.set(0, now * .1, -lean * .6);
+    b.scale.setScalar(1.75 + Math.sin(now * 5) * .012);
+    // now and then one hand lets go and waves
+    const wave = this.bye.to(k > .8 && now % 7 < 2.2 ? 1 : 0, dt), w = Math.sin(now * 10) * .30 * wave;
+    f.hand(1, -1.02, 2.62, .30, -1, -.4, -.5);
+    f.hand(0, mix(1.02, 1.30 + w, wave), mix(2.62, 2.30, wave), mix(.30, .62, wave), 1, -.4, -.5);
+    f.torso.rotation.set(.02, 0, -lean * .5);
+    [0, 1].forEach(i => { const s = i ? -1 : 1, a = Math.sin(now * 2.3 + i * 2.6); f.foot(i, s * (.30 + .06 * a), -1.52 + .10 * Math.abs(a), .28 * a + .05); });
+    const r = f.ram;
+    r.neck.rotation.set(-.12 - this.eyes.y * .25, this.eyes.x * .55 - f.root.rotation.y * .6, -lean * .8, 'YXZ');
+    r.face.gazeX = this.eyes.x * .25;
+    r.face.smile = 1; r.face.low = .5 * wave + .15;
+    r.face.lidL = r.face.lidR = Math.sin(now * 1.6) > .985 ? .1 : 1;
+    r.apply();
+    f.root.updateMatrixWorld(true);
+    this.strings.forEach((s, i) => {
+      const free = i ? 0 : wave, side = i ? -1 : 1, hand = V(0, -.80, .06).applyMatrix4(f.arms[i].low.matrixWorld), rest = V(side * .95, 2.2, .3).applyMatrix4(f.root.matrixWorld), rim = V(side * .10, .02, 0).applyMatrix4(b.matrixWorld.compose(b.position, b.quaternion, b.scale));
+      hand.lerp(rest, free);
+      s.set((q, o) => o.set(mix(hand.x, rim.x, q) + free * Math.sin(now * 3 + q * 5) * .02 * (1 - q), mix(hand.y, rim.y, q), mix(hand.z, rim.z, q)));
+    });
   }
 
   // the message leaves as a lantern

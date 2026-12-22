@@ -16,6 +16,19 @@ export function paint(geo, hex, glow = 0) {
   return geo;
 }
 
+// a paper lantern: white near the flame, orange towards the top, with the folds of the paper showing
+export function lantern(segs = 24) {
+  const g = new T.LatheGeometry([[0, .035], [.138, .012], [.150, 0], [.183, .075], [.209, .16], [.227, .26], [.231, .345], [.221, .43], [.194, .505], [.140, .555], [.06, .578], [0, .582]].map(p => new T.Vector2(...p)), segs);
+  paint(g, '#ffffff', .6);
+  const d = g.attributes.data, p = g.attributes.position, c = new T.Color(), low = new T.Color('#fff3b8'), mid = new T.Color('#ffc552'), top = new T.Color('#ee8a34');
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i) / .58, fold = Math.floor(i / 12) % 3 ? 1 : .86;
+    c.copy(low).lerp(mid, Math.min(1, y * 2.1)).lerp(top, Math.max(0, y * 1.9 - .95)).multiplyScalar(i % 12 < 2 ? 1 : fold).convertLinearToSRGB();
+    d.setXYZ(i, c.r, c.g, c.b);
+  }
+  return g;
+}
+
 // ---- plaster, wood, cloth: one material for all built things ------------------------------------------------
 const PLASTER_VERT = /* glsl */`
 in vec4 data;

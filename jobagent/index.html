@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,101 +10,40 @@
 <meta property="og:title" content="Job Agent – Ram Yadav">
 <meta property="og:description" content="How the agent behind my job applications works, and what it will never do.">
 <meta property="og:image" content="https://r4myd.com/img/og.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20261006b">
+<script type="importmap">{"imports": {"/app/gl.js": "/app/gl.js?v=20261223", "/app/city.js": "/app/city.js?v=20261223", "/app/ram.js": "/app/ram.js?v=20261223", "/app/face.js": "/app/face.js?v=20261223", "/app/actor.js": "/app/actor.js?v=20261223", "/app/holder.js": "/app/holder.js?v=20261223", "/app/agent.js": "/app/agent.js?v=20261223", "/app/vendor/three.js": "/app/vendor/three.js?v=20261223"}}</script>
+<link rel="preload" href="../fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=20261223">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/img/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>
-  .ja-top { padding-bottom: 90px; }
-  .ja-top .lead { max-width: 30em; margin: 18px 0 0; font-size: clamp(1.15rem, 2vw, 1.45rem); color: rgba(255,255,255,.85); }
-  .ja-top .tag { display: inline-block; margin-top: 56px; padding: 6px 12px; border-radius: 999px; font: 600 .82rem var(--sans); letter-spacing: .04em; color: var(--night); background: var(--marigold); }
-  .ja-top h1 { margin-top: 14px; background-size: 220% 100%; animation: shimmer 9s linear infinite; }
-
-  .log { margin: 34px 0 0; max-width: 40em; padding: 18px 20px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); font: 500 .9rem/1.7 ui-monospace, "Cascadia Mono", Consolas, monospace; color: rgba(255,255,255,.82); }
-  .log p { margin: 0; display: grid; grid-template-columns: 3.4em 1fr; gap: .6em; }
-  .log p b { font-weight: 500; color: rgba(255,255,255,.45); }
-  .log p.wait { visibility: hidden; }
-  .log .rest { visibility: hidden; }
-  .log .t { color: var(--turq); } .log .y { color: var(--marigold); } .log .p { color: var(--pink); }
-  .log .caret { display: inline-block; width: .55em; height: 1.05em; vertical-align: -2px; background: var(--marigold); animation: blink 1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-
-  .ja { padding: 70px 0 20px; }
-  .ja .section-title { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; font-stretch: 115%; letter-spacing: -.02em; margin-bottom: 14px; }
-  .ja .intro { max-width: 40em; color: var(--muted); font-size: 1.15rem; margin: 0 0 36px; }
-  .flow .nodes rect:nth-of-type(n) { fill: #fff; stroke: var(--rule); }
-  .flow .n1 { fill: #E6FAF8 !important; stroke: var(--turq) !important; }
-  .flow .n2 { fill: #EEF1FF !important; stroke: var(--blue) !important; }
-  .flow .n3 { fill: #F3ECFF !important; stroke: var(--violet) !important; }
-  .flow .n4 { fill: #FFE9F3 !important; stroke: var(--pink) !important; }
-  .flow .n5 { fill: #FFF1E3 !important; stroke: var(--saffron) !important; }
-  .flow .n6 { fill: var(--pink) !important; stroke: var(--pink) !important; }
-  .flow .n6 + text { fill: #fff; }
-
-  .why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px 60px; align-items: start; }
-  .why .section-title { background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .why-copy p { margin: 0 0 16px; font-size: 1.15rem; }
-  .why-copy .why-last { padding: 16px 20px; border-left: 4px solid var(--pink); border-radius: 0 14px 14px 0; background: color-mix(in srgb, var(--pink) 7%, var(--panel)); font-family: var(--sans); font-weight: 600; font-size: 1.05rem; }
-  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-  .card { --c: var(--turq); padding: 26px 26px 22px; border-radius: 22px; background: var(--panel); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px color-mix(in srgb, var(--c) 70%, transparent); transition: transform .45s var(--ease), box-shadow .45s; }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 26px 50px -28px color-mix(in srgb, var(--c) 80%, transparent); }
-  .card h3 { font-size: 1.25rem; font-weight: 750; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
-  .card h3::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
-  .card p { margin: 0; }
-  .card.wide { grid-column: 1 / -1; }
-  .card ul { margin: 0; padding-left: 1.1em; }
-  .card li + li { margin-top: 6px; }
-
-  .never { --c: var(--pink); background: color-mix(in srgb, var(--pink) 7%, var(--panel)); border-color: color-mix(in srgb, var(--pink) 30%, transparent); }
-  .stack { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .stack li { padding: 8px 14px; border-radius: 999px; font: 600 .92rem var(--sans); background: color-mix(in srgb, var(--c, var(--violet)) 10%, var(--panel)); border: 1px solid color-mix(in srgb, var(--c, var(--violet)) 35%, transparent); }
-  .stack li:nth-child(6n+1) { --c: var(--turq); } .stack li:nth-child(6n+2) { --c: var(--blue); } .stack li:nth-child(6n+3) { --c: var(--violet); }
-  .stack li:nth-child(6n+4) { --c: var(--pink); } .stack li:nth-child(6n+5) { --c: var(--saffron); } .stack li:nth-child(6n+6) { --c: var(--marigold); }
-
-  .note { margin: 60px 0 10px; padding: 30px; border-radius: 24px; background: var(--night); color: #fff; position: relative; overflow: hidden; }
-  .note::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 90% at 90% 10%, rgba(255,46,136,.35), transparent 70%), radial-gradient(40% 80% at 0% 100%, rgba(0,191,179,.3), transparent 70%); }
-  .note > * { position: relative; }
-  .note h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; margin: 0 0 10px; }
-  .note p { margin: 0 0 18px; max-width: 38em; color: rgba(255,255,255,.85); }
-  .note .cta { margin: 0; }
-
-  .steps { display: none; margin: 0; padding: 0; list-style: none; counter-reset: s; font-family: var(--sans); }
-  .steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-  .steps li::before { content: counter(s, decimal-leading-zero); font-weight: 700; color: var(--pink); }
-  .steps b { display: block; } .steps span { color: var(--muted); font-size: .92rem; }
-  @media (max-width: 760px) { .cards, .why { grid-template-columns: 1fr; } .flow-wrap { display: none; } .steps { display: block; } .log { font-size: .8rem; } }
-  @media (prefers-reduced-motion: reduce) { .ja-top h1, .log .caret { animation: none; } .card { transition: none; } }
-</style>
 </head>
 <body>
-<header class="legal-top ja-top">
-  <div class="wrap">
-    <div class="bar"><a href="../">Ram Yadav</a><a href="../">← Back to the portfolio</a></div>
-    <span class="tag">You probably got here from my email</span>
-    <a class="ask-jump" href="#ask">Ask it about me ↓</a>
-    <h1>Job Agent</h1>
-    <p class="lead">Automating repetitive work is what I do for a living. It would be strange to run my own job search by hand.</p>
-    <div class="log" aria-hidden="true"></div>
-  </div>
+<header class="top">
+  <a class="mark-name" href="../">Ram Yadav</a>
+  <span></span>
+  <nav>
+    <a href="../#work">Work</a>
+    <a href="../#build">Services</a>
+    <a href="../#about">About</a>
+    <a href="../jobagent/#ask" aria-current="page">Hiring?</a>
+    <a class="btn small" href="../?kind=project#contact">Start a project</a>
+  </nav>
 </header>
 
 <main>
-<section class="wrap ja why reveal">
-  <h2 class="section-title">Why I built it</h2>
-  <div class="why-copy">
-    <p>A job search is mostly the kind of work I automate for others: checking the same boards every day, sorting mail, typing the same details into one form after another. So I gave that part to an agent.</p>
-    <p>The time it saves goes into the part a machine shouldn’t do: picking the companies I actually want, fixing drafts that don’t sound like me, and getting ready for the calls. I set the rules for which roles it goes after and who it may write to, every portal application waits for my yes, and your reply comes straight to me.</p>
-    <p class="why-last">If you’re hiring someone to automate your team’s work, this is the most honest sample I have: a real problem, a working system, and I use it every day.</p>
+<section class="hero meet" id="ask">
+  <picture class="scene"><source media="(max-aspect-ratio: 86/100)" srcset="../img/day/city-tall.webp"><img src="../img/day/city.webp" width="1600" height="900" alt=""></picture><div class="sky" aria-hidden="true"><svg class="fly " style="--x:8%;--y:15%;--s:74px;--t:9s" viewBox="0 0 100 200" aria-hidden="true"><path class="thread" d="M50 60C30 220 -40 420 -160 640"/><path fill="#d6336c" d="M50 2 96 44H50zM50 86 4 44h46z"/><path fill="#ffd43b" d="M50 2 4 44h46zM50 86 96 44H50z"/><path fill="#d6336c" d="m50 80 11 17H39z"/><path class="spar" d="M50 2v84M4 44Q50 6 96 44"/></svg><svg class="fly " style="--x:37%;--y:11%;--s:46px;--t:11s;--l:-4s" viewBox="0 0 100 200" aria-hidden="true"><path class="thread" d="M50 60C30 220 -40 420 -160 640"/><path fill="#17757a" d="M50 2 96 44H50zM50 86 4 44h46z"/><path fill="#fdf0df" d="M50 2 4 44h46zM50 86 96 44H50z"/><path fill="#17757a" d="m50 80 11 17H39z"/><path class="spar" d="M50 2v84M4 44Q50 6 96 44"/></svg><svg class="fly " style="--x:88%;--y:13%;--s:56px;--t:10s;--l:-7s" viewBox="0 0 100 200" aria-hidden="true"><path class="thread" d="M50 60C30 220 -40 420 -160 640"/><path fill="#e8590c" d="M50 2 96 44H50zM50 86 4 44h46z"/><path fill="#fdf0df" d="M50 2 4 44h46zM50 86 96 44H50z"/><path fill="#e8590c" d="m50 80 11 17H39z"/><path class="spar" d="M50 2v84M4 44Q50 6 96 44"/></svg></div>
+  <div class="meet-text">
+    <p class="when">You probably got here from my email</p>
+    <h1>Job Agent</h1>
+    <p class="lead">Automating repetitive work is what I do for a living. It would be strange to run my own job search by hand.</p>
+    <p>Ask it what a recruiter would ask, or paste a job post to see where I fit.</p>
+    <a class="more" href="#why">How it works</a>
   </div>
-</section>
-
-<section class="wrap ja ask reveal" id="ask">
-  <h2 class="section-title">Ask my agent</h2>
-  <p class="intro">It knows what I’ve built and what I’m looking for. Ask it what a recruiter would ask, or paste a job post to see where I fit.</p>
-  <div class="ask-tabs" role="tablist">
+  <div class="board">
+    <canvas class="holder" aria-hidden="true"></canvas>
+    <div class="desk">
+<div class="ask-tabs" role="tablist">
     <button type="button" role="tab" id="tab-chat" aria-controls="pane-chat" aria-selected="true">Ask about me</button>
     <button type="button" role="tab" id="tab-fit" aria-controls="pane-fit" aria-selected="false" tabindex="-1">Check a job post</button>
   </div>
@@ -148,30 +87,40 @@
       <p class="fit-next"><a class="btn" href="../?kind=hire#contact">Talk about this role</a> <a class="btn ghost" href="../resume.pdf" target="_blank" rel="noopener">Resume</a></p>
     </div>
   </div>
+    </div>
+  </div>
 </section>
 
-<section class="wrap ja reveal">
-  <h2 class="section-title">One scan, start to finish</h2>
+<section class="wrap why" id="why">
+  <div class="why-copy">
+    <h2>Why I built it</h2>
+    <p>A job search is mostly the kind of work I automate for others: checking the same boards every day, sorting mail, typing the same details into one form after another. So I gave that part to an agent.</p>
+    <p>The time it saves goes into the part a machine shouldn’t do: picking the companies I actually want, fixing drafts that don’t sound like me, and getting ready for the calls. Every portal application waits for my yes, and your reply comes straight to me.</p>
+    <p class="why-last">If you’re hiring someone to automate your team’s work, this is the most honest sample I have: a real problem, a working system, and I use it every day.</p>
+  </div>
+  <div class="ledger" aria-hidden="true"><div class="log"></div></div>
+</section>
+
+<section class="wrap">
+  <h2>One scan, start to finish</h2>
   <p class="intro">Every two hours during my working day it runs one scan. Most of it is plain Python; the agent does the reading and writing, and it can only use what I’ve written down about myself.</p>
-  <div class="flow-wrap">
-  <svg class="flow" style="--c:var(--violet)" viewBox="0 0 900 200" role="img" aria-label="Job post, score, draft, review, then apply after Ram's yes and mail the hiring address, then tracker">
+  <div class="flow-wrap"><svg class="flow" viewBox="0 0 900 200" role="img" aria-label="Job post, score, draft, review, then apply after Ram's yes and mail the hiring address, then tracker">
     <g class="edges">
       <path d="M130 100 L165 100"/><path d="M275 100 L310 100"/><path d="M420 100 L455 100"/>
       <path d="M565 100 C590 100 590 50 615 50"/><path d="M565 100 C590 100 590 150 615 150"/>
       <path d="M735 50 C760 50 760 100 785 100"/><path d="M735 150 C760 150 760 100 785 100"/>
     </g>
     <g class="nodes">
-      <rect class="n1" x="20" y="72" width="110" height="56" rx="10"/><text x="75" y="96">Job post</text><text class="s" x="75" y="114">board, mail, site</text>
-      <rect class="n2" x="165" y="72" width="110" height="56" rx="10"/><text x="220" y="96">Score</text><text class="s" x="220" y="114">0–100, my rules</text>
-      <rect class="n3" x="310" y="72" width="110" height="56" rx="10"/><text x="365" y="96">Draft</text><text class="s" x="365" y="114">for this role only</text>
-      <rect class="n4" x="455" y="72" width="110" height="56" rx="10"/><text x="510" y="96">Review</text><text class="s" x="510" y="114">second agent</text>
-      <rect class="n5" x="615" y="24" width="120" height="52" rx="10"/><text x="675" y="46">Apply</text><text class="s" x="675" y="63">after my yes</text>
-      <rect class="n5" x="615" y="124" width="120" height="52" rx="10"/><text x="675" y="146">Mail</text><text class="s" x="675" y="163">to the hiring address</text>
-      <rect class="n6" x="785" y="72" width="100" height="56" rx="10"/><text x="835" y="105">Tracker</text>
+      <rect x="20" y="72" width="110" height="56" rx="10"/><text x="75" y="96">Job post</text><text class="s" x="75" y="114">board, mail, site</text>
+      <rect x="165" y="72" width="110" height="56" rx="10"/><text x="220" y="96">Score</text><text class="s" x="220" y="114">0–100, my rules</text>
+      <rect x="310" y="72" width="110" height="56" rx="10"/><text x="365" y="96">Draft</text><text class="s" x="365" y="114">for this role only</text>
+      <rect x="455" y="72" width="110" height="56" rx="10"/><text x="510" y="96">Review</text><text class="s" x="510" y="114">second agent</text>
+      <rect x="615" y="24" width="120" height="52" rx="10"/><text x="675" y="46">Apply</text><text class="s" x="675" y="63">after my yes</text>
+      <rect x="615" y="124" width="120" height="52" rx="10"/><text x="675" y="146">Mail</text><text class="s" x="675" y="163">to the hiring address</text>
+      <rect class="end" x="785" y="72" width="100" height="56" rx="10"/><text x="835" y="105">Tracker</text>
     </g>
-  </svg>
-  </div>
-  <ol class="steps">
+  </svg></div>
+  <ol class="stations">
     <li><div><b>Job post</b><span>from a board, an alert mail or a company site</span></div></li>
     <li><div><b>Score</b><span>0–100 against my rules; below 60 is logged and dropped</span></div></li>
     <li><div><b>Draft</b><span>written for this role only, from facts about me</span></div></li>
@@ -181,50 +130,45 @@
   </ol>
 </section>
 
-<section class="wrap ja reveal">
-  <h2 class="section-title">What it does</h2>
-  <div class="cards">
-    <article class="card" style="--c:var(--turq)"><h3>Finds the right posts</h3><p>It looks for automation and agent workflow roles on job boards, company pages and the alerts in my inbox, and drops anything outside what I do before it scores the rest.</p></article>
-    <article class="card" style="--c:var(--blue)"><h3>Writes one draft per role</h3><p>Posts that score 60 or more get a draft written for that company only. It works from a file of facts about me, and anything the file doesn’t back up is left blank for me to fill.</p></article>
-    <article class="card" style="--c:var(--violet)"><h3>Gets checked before it leaves</h3><p>A second agent reads every draft and fails it for a claim it can’t trace, a line that sounds like a template, or a company it didn’t actually name. Most drafts go round two or three times.</p></article>
-    <article class="card" style="--c:var(--saffron)"><h3>Applies for me</h3><p>Once I say yes on Telegram, it fills the application on the company’s portal or Easy Apply, attaches my resume, and mails the hiring address from the post with the same tailored note.</p></article>
-    <article class="card" style="--c:var(--pink)"><h3>Handles the job portals</h3><p>Every scan it checks LinkedIn, Naukri, Indeed and the other boards for new posts, recruiter messages and profile views, and pulls anything that needs me to the top.</p></article>
-    <article class="card" style="--c:var(--marigold)"><h3>Keeps my profiles current</h3><p>My resume, portfolio and portal profiles all say the same thing. When something goes stale it fixes it, and it refreshes Naukri every week so the profile doesn’t sink.</p></article>
-    <article class="card" style="--c:var(--violet)"><h3>Reads the news</h3><p>Once a day it writes me a short digest on agents, automation hiring and the tools I use. If something big lands, I hear about it the same day.</p></article>
-    <article class="card" style="--c:var(--blue)"><h3>Keeps me in the loop</h3><p>After every scan I get a short update on Telegram: mail, applications, new jobs, news. Replies and interview invites come with a button that opens the mail, and everything lands in one tracker, so nothing gets applied to twice.</p></article>
-  </div>
+<section class="wrap">
+  <h2>What it does</h2>
+  <ul class="does">
+    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.500 5.500"/></svg></i><div><h3>Finds the right posts</h3><p>It looks through job boards, company pages and the alerts in my inbox, and drops anything outside what I do.</p></div></li>
+    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg></i><div><h3>Writes one draft per role</h3><p>Posts that score 60 or more get a draft for that company only, from a file of facts about me. What the file doesn’t back up stays blank.</p></div></li>
+    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2.200 2.200L15.500 10"/></svg></i><div><h3>Gets checked before it leaves</h3><p>A second agent fails any claim it can’t trace and any line that sounds like a template. Most drafts go round two or three times.</p></div></li>
+    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 4l-6 17-4-7zM11 14 21 4"/></svg></i><div><h3>Applies for me</h3><p>Once I say yes on Telegram, it fills the application, attaches my resume and mails the hiring address from the post.</p></div></li>
+    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM9 20h6M12 16v4M8 9h8M8 12h5"/></svg></i><div><h3>Handles the job portals</h3><p>Every scan it checks LinkedIn, Naukri, Indeed and the other boards for new posts, recruiter messages and profile views.</p></div></li>
+    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2M19 4v5h-5M5 20v-5h5"/></svg></i><div><h3>Keeps my profiles current</h3><p>My resume, portfolio and portal profiles all say the same thing. When something goes stale, it fixes it.</p></div></li>
+    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 2M7 9h7M7 12.500h7M7 16h4"/></svg></i><div><h3>Reads the news</h3><p>Once a day it writes me a short digest on agents, automation hiring and the tools I use.</p></div></li>
+    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></svg></i><div><h3>Keeps me in the loop</h3><p>After every scan I get a short update on Telegram. Everything lands in one tracker, so nothing gets applied to twice.</p></div></li>
+  </ul>
 </section>
 
-<section class="wrap ja reveal">
-  <h2 class="section-title">What it’s built with</h2>
+<section class="wrap">
+  <h2>What it’s built with</h2>
   <p class="intro">Nothing runs in the cloud. It lives in an LLM session on my laptop and stops when I close it at night.</p>
-  <ul class="stack">
+  <ul class="stack-list">
     <li>Python</li><li>IMAP / SMTP</li><li>SQLite tracker</li><li>Telegram Bot API</li><li>Chrome for job boards</li>
     <li>Written briefs and rules</li><li>Reviewer agent</li><li>Human sign-off</li>
   </ul>
+</section>
 
-  <div class="note">
+<section class="goodnight">
+  <picture class="scene"><source media="(max-aspect-ratio: 86/100)" srcset="../img/day/night-tall.webp"><img src="../img/day/night.webp" width="1600" height="900" alt=""></picture>
+  <div>
     <h2>If it wrote to you</h2>
     <p>The mail came from my own inbox, and your reply comes straight to me. I read every one myself. If you’d like to talk about the role, or about building something like this for your team, just reply.</p>
     <p class="cta"><a class="btn" href="mailto:shriyadav1500@gmail.com">shriyadav1500@gmail.com</a><a class="btn ghost" href="../">See my other work</a></p>
   </div>
-</section>
-</main>
-
-<footer class="wrap foot">
+  <footer class="foot">
   <p>© 2026 Ram Yadav</p>
   <nav class="foot-links"><a class="resume-btn" href="../resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a><a href="../">Home</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a></nav>
 </footer>
+</section>
+</main>
 
 <script>
 (() => {
-  const els = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); }
-  else {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-    els.forEach(e => io.observe(e));
-  }
-
   const log = document.querySelector('.log');
   const lines = [
     ['t', '09:30', 'scan started'],
@@ -264,7 +208,8 @@
   next();
 })();
 </script>
-<script src="../connect.js?v=20261006b" defer></script>
+<script src="../connect.js?v=20261223" defer></script>
+<script type="module">if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'DecompressionStream' in window && 'WebGL2RenderingContext' in window) import('/app/agent.js').catch(() => {});</script>
 <script src="/visit.js?v=20261203" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8d06e799ebae47a8966e0bc18af4d934"}'></script>
 </body>

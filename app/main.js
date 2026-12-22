@@ -23,7 +23,8 @@ const TRACK = [
   ['build', .16, 18.95], ['build', .84, 19], ['build', 1, 19.45],
   ['about', .14, 19.95], ['about', .84, 20], ['about', 1, 20.4],
   ['path', .10, 20.92], ['path', .80, 21], ['path', 1, 21.34],
-  ['contact', .22, 22], ['contact', .60, 22], ['contact', 1, 23],
+  // the last part is ordinary page. Here the numbers are window heights: from its top, or back from the end of the page
+  ['contact', .70, 22], ['contact', -.74, 22], ['contact', -.03, 23],
 ];
 
 const marks = Object.fromEntries([...new Set(TRACK.map(k => k[0]))].map(id => [id, document.getElementById(id)]));
@@ -32,9 +33,9 @@ let track = [], W = 0, H = 0;
 function measure() {
   const y0 = scrollY, end = root.scrollHeight - innerHeight;
   track = TRACK.map(([id, share, t]) => {
-    const r = marks[id].getBoundingClientRect(), last = id === 'contact';
-    // the last part is ordinary page: it counts from the moment its top comes into view
-    return [last ? r.top + y0 - innerHeight + share * (end - r.top - y0 + innerHeight) : r.top + y0 + share * r.height, t];
+    const r = marks[id].getBoundingClientRect(), top = r.top + y0;
+    if (id !== 'contact') return [top + share * r.height, t];
+    return [share > 0 ? top + share * innerHeight : Math.max(end + share * innerHeight, top + .75 * innerHeight), t];
   });
 }
 
@@ -86,12 +87,19 @@ for (const h of $$('[data-words]')) {
 
 // ---- the world -------------------------------------------------------------------------------------------------------------------
 const canvas = $('#world');
-const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false });
+// no 3D here, or only in slow motion? Then the page shows its still pictures instead
+function flat() {
+  paused = true;
+  root.className = 'flat';
+  import('./flat.js');
+}
+let renderer, paused = false;
+try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false, failIfMajorPerformanceCaveat: true }); } catch (e) { flat(); throw e; }
 renderer.autoClear = false;
 const camera = new T.PerspectiveCamera(30, 1, .1, 400), path = new Path(camera), world = new World(renderer);
 const ray = new T.Raycaster(), at = new T.Vector3(), face = { x: 0, y: 0, u: 1 }, sway = { x: new Spring(0, 30, 9), y: new Spring(0, 30, 9) };
 const clock = new Spring(0, 70, 16.7), pointer = { x: 0, y: 0, px: -1, py: -1, moved: 0 };
-let quality = 1, most = 1, holder = null, lenis = null, paused = false, started = false, now = 0, slow = 0, warm = [];
+let quality = 1, most = 1, holder = null, lenis = null, started = false, now = 0, slow = 0, crawl = 0, warm = [];
 
 function resize() {
   W = canvas.clientWidth; H = canvas.clientHeight;
@@ -170,8 +178,9 @@ function bubble(n) {
 const act = { t: -1, i: 0, steps: [] };
 function opening(short) {
   const { letters, grips, actor, waving } = world;
-  actor.lift.set(-4.4);
+  actor.lift.set(-6.6);
   if (short) {
+    root.classList.remove('early');
     letters.forEach(l => l.rise.set(0)); world.grow.value = 1; world.sunDown = 0; world.hourOverride = undefined;
     act.steps = [
       [.15, () => { grips[0].up.goal = 0; }], [.28, () => { grips[1].up.goal = 0; }],
@@ -180,7 +189,7 @@ function opening(short) {
   } else {
     world.grow.value = 0; world.sunDown = -.30; world.hourOverride = 5.45;
     act.steps = [
-      [.10, () => { act.grow = 1; }],
+      [.10, () => { act.grow = 1; }], [1.15, () => { root.classList.remove('early'); }],
       [.55, () => { letters[1].rise.goal = 0; }], [.72, () => { letters[0].rise.goal = 0; }], [.88, () => { letters[2].rise.goal = 0; }],
       // two eyes look out through the gate
       [1.45, () => { actor.lift.k = 90; actor.lift.c = 17; actor.lift.goal = world.narrow ? -5.2 : -3.83; actor.fixed = { x: -.5, y: 0 }; actor.mood('wow', 1.5); }],
@@ -207,6 +216,7 @@ function playOpening(dt) {
   if (clock.x > .06 && act.i < act.steps.length) {
     while (act.i < act.steps.length) act.steps[act.i++][1]();
     world.waving.on = false; world.actor.fixed = null; world.sunDown = 0; world.hourOverride = undefined; world.grow.value = 1; bubble(-1);
+    root.classList.remove('early');
     root.classList.add('awake');
   }
   if (act.i >= act.steps.length && act.t > 8) act.t = -1;
@@ -240,6 +250,12 @@ function placeTags(t) {
 
 // ---- contact: he holds the form and reads along ----------------------------------------------------------------------------------------------------------
 const form = $('.contact-form');
+function makeHolder() {
+  if (holder) return;
+  holder = new Holder(world.pack, world.lines, hold);
+  fitHolder();
+  watchForm();
+}
 function watchForm() {
   const read = e => {
     const r = e.target.getBoundingClientRect(), b = board.getBoundingClientRect(), long = e.target.value?.length || 0;
@@ -297,11 +313,13 @@ function frame(ms) {
     show(t);
     clockFace(world.hour, clamp(t / 23));
   }
+  world.eyes.x = sway.x.x; world.eyes.y = sway.y.x;
   world.update(t, dt, now, camera);
   placeTags(t);
   world.scene.updateMatrixWorld();
 
-  // his copy above the form
+  // his copy above the form; whoever jumps straight down here gets him first
+  if (!holder && t > 20.5 && started) makeHolder();
   if (holder) {
     const b = board.getBoundingClientRect(), near = b.top < H * .86 && b.bottom > 60 && t > 21.5;
     holder.show(near);
@@ -338,6 +356,8 @@ function solid() {
 function judge(gap) {
   if (gap > .25) return;
   slow = slow * .94 + (gap > 1 / 45 ? 1 : 0) * .06;
+  crawl = quality < .56 && gap > 1 / 14 ? crawl + gap : Math.max(0, crawl - gap * 2);
+  if (crawl > 5) flat();
   if (slow > .55 && quality > .55 && !warm.length) { quality = Math.max(.55, quality * .85); slow = 0; renderer.setPixelRatio(most * quality); renderer.setSize(W, H, false); fitHolder(); }
 }
 
@@ -369,7 +389,8 @@ function travel() {
   const to = id => {
     const el = document.getElementById(id);
     if (!el) return false;
-    const y = id === 'top' ? 0 : el.classList.contains('mark') ? el.getBoundingClientRect().top + scrollY : el.getBoundingClientRect().top + scrollY + (id === 'contact' ? 0 : el.offsetHeight * +(el.dataset.land || .1));
+    const r = (id === 'contact' ? $('.ask') : el).getBoundingClientRect();
+    const y = id === 'top' ? 0 : r.top + scrollY + (id === 'contact' ? Math.max(0, Math.min(r.height - innerHeight, 40)) : el.classList.contains('mark') ? 0 : r.height * +(el.dataset.land || .1));
     const far = Math.abs(y - scrollY) / innerHeight;
     if (lenis) lenis.scrollTo(y, { duration: clamp(.9 + far * .16, 1, 3.4), easing: u => (u < .5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2) });
     else scrollTo({ top: y, behavior: 'smooth' });
@@ -400,7 +421,7 @@ async function start() {
   addEventListener('resize', resize);
 
   world.scene.updateMatrixWorld(true);
-  await renderer.compileAsync(world.scene, camera).catch(() => {});
+  await Promise.all([renderer.compileAsync(world.scene, camera).catch(() => {}), world.sun.prepare(renderer, world.scene)]);
   const seen = sessionStorage.getItem('opened'), deep = location.hash && location.hash !== '#top';
   if (deep) to(location.hash.slice(1));
   opening(!!seen || scrollY > 40 || deep);
@@ -410,15 +431,11 @@ async function start() {
 
   await world.rest();
   resize();
-  await renderer.compileAsync(world.scene, camera).catch(() => {});
+  await Promise.all([renderer.compileAsync(world.scene, camera).catch(() => {}), world.sun.prepare(renderer, world.scene)]);
   // everything further down gets ready while you look at the first screen
   warm.push(() => world.snapshots());
   for (const z of world.zones) warm.push(warmUp(() => { const was = world.zones.map(o => o.g.visible); world.zones.forEach(o => { o.g.visible = o === z; }); renderer.render(world.scene, camera); const s = world.shade((z.from + Math.min(z.to, 23)) / 2, camera, path); if (s) world.sun.render(renderer, world.scene, ...s); world.zones.forEach((o, i) => { o.g.visible = was[i]; }); }));
-  warm.push(() => {
-    holder = new Holder(world.pack, world.lines, hold);
-    fitHolder();
-    watchForm();
-  });
+  warm.push(makeHolder);
   for (const p of world.pictures) warm.push(() => { if (p.image?.width > 1) renderer.initTexture(p); });
 }
 
@@ -426,5 +443,5 @@ async function start() {
 window.__now = () => clock.x;
 window.__at = t => { let i = 0; while (i < track.length - 2 && t > track[i + 1][1]) i++; const [a, b] = [track[i], track[i + 1]]; return a[0] + (b[0] - a[0]) * clamp((t - a[1]) / (b[1] - a[1] || 1)); };
 
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.className = 'flat'; paused = true; });
-start().catch(e => { console.error(e); root.className = 'flat'; });
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); flat(); });
+start().catch(e => { console.error(e); flat(); });

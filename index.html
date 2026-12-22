@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="flat">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,9 +22,8 @@
 <script>
 // the 3D world needs WebGL 2; without it, or if you asked for less motion, the same page comes as still pictures
 (function (d) {
-  var ok = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'DecompressionStream' in window && 'OffscreenCanvas' in window;
-  try { var g = ok && document.createElement('canvas').getContext('webgl2'); ok = !!g; if (g) g.getExtension('WEBGL_lose_context').loseContext(); } catch (e) { ok = false; }
-  d.className = ok ? 'live' : 'flat';
+  var ok = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'DecompressionStream' in window && 'OffscreenCanvas' in window && 'WebGL2RenderingContext' in window;
+  d.className = ok ? 'live early' : 'flat';
 })(document.documentElement);
 </script>
 <script type="importmap">{"imports": {"/app/main.js": "/app/main.js?v=20261223", "/app/world.js": "/app/world.js?v=20261223", "/app/city.js": "/app/city.js?v=20261223", "/app/gl.js": "/app/gl.js?v=20261223", "/app/day.js": "/app/day.js?v=20261223", "/app/shots.js": "/app/shots.js?v=20261223", "/app/actor.js": "/app/actor.js?v=20261223", "/app/ram.js": "/app/ram.js?v=20261223", "/app/face.js": "/app/face.js?v=20261223", "/app/figure.js": "/app/figure.js?v=20261223", "/app/holder.js": "/app/holder.js?v=20261223", "/app/flat.js": "/app/flat.js?v=20261223", "/app/vendor/three.js": "/app/vendor/three.js?v=20261223", "/app/vendor/lenis.js": "/app/vendor/lenis.js?v=20261223"}}</script>
@@ -46,8 +45,7 @@
 <a class="skip" href="#contact">Skip to the contact form</a>
 <div class="stage" aria-hidden="true"><canvas id="world"></canvas></div>
 <div class="dawn" aria-hidden="true">
-  <svg viewBox="0 0 320 200"><circle class="dawn-sun" cx="206" cy="140" r="34"/>
-    <path class="dawn-city" d="M0 200V150h18v-12h10v12h14v-26h4v-6q0-14 14-16v-8 8q14 2 14 16v6h4v26h16v-16h12v-10h12v10h12v16h12v-40h5v-7q0-19 19-22v-9 9q19 3 19 22v7h5v40h14v-20h12v20h16v-28h4v-6q0-13 13-15v-8 8q13 2 13 15v6h4v28h16v-14h12v14h22v50z"/></svg>
+  <svg viewBox="0 0 640 260" preserveAspectRatio="xMidYMax slice"><path class="far" d="M-20 260v-121h84v121zM-19.2 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM-12.2 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM-5.2 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM1.8 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM8.8 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM15.8 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM22.8 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM29.8 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM36.8 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM43.8 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM50.8 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM57.8 140.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM64 260v-101h84v101zM64.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM71.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM78.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM85.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM92.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM99.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM106.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM113.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM120.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM127.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM134.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM141.8 160.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM96.1 157.0v-11.9h2.0v11.9zM105.0 157.0v-11.9h2.0v11.9zM113.9 157.0v-11.9h2.0v11.9zM117.7 145.6h-23.3v-1.7h1.3c-2.3 -6.5 4.4 -12.1 10.4 -14.0c6.0 1.9 12.7 7.5 10.4 14.0h1.3zM105.5 131.0v-4.4h1.0v4.4zM158 260v-108h84v108zM158.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM165.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM172.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM179.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM186.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM193.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM200.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM207.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM214.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM221.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM228.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM235.8 153.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM238 260v-90h84v90zM238.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM245.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM252.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM259.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM266.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM273.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM280.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM287.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM294.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM301.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM308.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM315.8 171.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM267.0 168.0v-15.7h2.6v15.7zM278.7 168.0v-15.7h2.6v15.7zM290.4 168.0v-15.7h2.6v15.7zM295.3 153.3h-30.7v-2.2h1.6c-3.0 -8.5 5.8 -15.9 13.7 -18.4c7.9 2.5 16.7 9.9 13.7 18.4h1.6zM279.3 134.1v-5.8h1.4v5.8zM332 260v-106h46v106zM332.8 155.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM339.4 155.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM345.9 155.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM352.5 155.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM359.1 155.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM365.6 155.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM372.2 155.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM343.7 152.0v-13.5h2.3v13.5zM353.9 152.0v-13.5h2.3v13.5zM364.0 152.0v-13.5h2.3v13.5zM368.2 139.2h-26.5v-1.9h1.4c-2.6 -7.3 5.0 -13.7 11.8 -15.8c6.9 2.1 14.4 8.5 11.8 15.8h1.4zM354.4 122.6v-5.0h1.2v5.0zM388 260v-108h58v108zM388.9 153.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM396.1 153.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM403.4 153.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM410.6 153.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM417.9 153.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM425.1 153.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM432.4 153.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM439.6 153.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM442 260v-76h46v76zM442.8 185.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM449.4 185.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM455.9 185.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM462.5 185.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM469.1 185.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM475.6 185.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM482.2 185.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM498 260v-116h46v116zM498.8 145.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM505.4 145.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM511.9 145.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM518.5 145.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM525.1 145.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM531.6 145.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM538.2 145.0v-3.5q0-2.6 2.5-4.4q2.5 1.8 2.5 4.4v3.5zM509.0 142.0v-14.3h2.4v14.3zM519.8 142.0v-14.3h2.4v14.3zM530.6 142.0v-14.3h2.4v14.3zM535.1 128.4h-28.1v-2.0h1.5c-2.8 -7.8 5.3 -14.6 12.6 -16.8c7.3 2.3 15.3 9.0 12.6 16.8h1.5zM520.4 110.9v-5.3h1.3v5.3zM540 260v-109h58v109zM540.9 152.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM548.1 152.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM555.4 152.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM562.6 152.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM569.9 152.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM577.1 152.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM584.4 152.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM591.6 152.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM556.7 149.0v-14.8h2.5v14.8zM567.8 149.0v-14.8h2.5v14.8zM578.8 149.0v-14.8h2.5v14.8zM583.5 135.1h-29.0v-2.1h1.6c-2.8 -8.0 5.4 -15.0 12.9 -17.3c7.5 2.3 15.8 9.3 12.9 17.3h1.6zM568.4 117.0v-5.4h1.3v5.4zM598 260v-96h70v96zM598.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM605.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM612.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM619.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM626.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM633.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM640.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM647.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM654.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM661.8 165.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM619.3 162.0v-16.4h2.7v16.4zM631.6 162.0v-16.4h2.7v16.4zM643.9 162.0v-16.4h2.7v16.4zM649.1 146.7h-32.1v-2.3h1.7c-3.2 -8.9 6.0 -16.6 14.3 -19.2c8.3 2.6 17.5 10.3 14.3 19.2h1.7zM632.3 126.6v-6.0h1.4v6.0z"/><path class="near" d="M-16 262v-57h76v57zM-15.2 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM-8.3 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM-1.4 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM5.6 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM12.5 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM19.4 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM26.3 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM33.2 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM40.1 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM47.0 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM53.9 206.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM36.3 202.0h-28.5v-2.0h1.5c-2.8 -7.9 5.3 -14.8 12.7 -17.1c7.4 2.3 15.5 9.2 12.7 17.1h1.5zM21.4 184.2v-5.3h1.3v5.3zM82 262v-92h52v92zM82.9 171.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM90.3 171.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM97.7 171.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM105.2 171.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM112.6 171.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM120.0 171.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM127.5 171.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM132 262v-82h64v82zM132.9 181.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM140.0 181.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM147.1 181.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM154.2 181.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM161.3 181.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM168.4 181.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM175.5 181.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM182.6 181.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM189.7 181.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM176.9 177.0h-25.8v-1.8h1.4c-2.5 -7.1 4.8 -13.4 11.5 -15.4c6.7 2.1 14.1 8.3 11.5 15.4h1.4zM163.4 160.9v-4.8h1.2v4.8zM194 262v-83h90v83zM194.8 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM201.8 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM208.7 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM215.6 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM222.5 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM229.4 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM236.4 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM243.3 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM250.2 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM257.1 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM264.1 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM271.0 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM277.9 180.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM255.1 176.0h-32.2v-2.3h1.7c-3.2 -8.9 6.0 -16.7 14.4 -19.2c8.3 2.6 17.5 10.3 14.4 19.2h1.7zM238.3 155.9v-6.0h1.4v6.0zM298 262v-94h76v94zM298.8 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM305.7 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM312.6 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM319.6 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM326.5 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM333.4 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM340.3 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM347.2 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM354.1 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM361.0 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM367.9 169.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM349.6 165.0h-27.2v-1.9h1.5c-2.7 -7.5 5.1 -14.1 12.1 -16.2c7.0 2.2 14.8 8.7 12.1 16.2h1.5zM335.4 148.0v-5.1h1.2v5.1zM374 262v-72h52v72zM374.9 191.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM382.3 191.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM389.7 191.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM397.2 191.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM404.6 191.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM412.0 191.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM419.5 191.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM415.4 187.0h-30.7v-2.2h1.6c-3.0 -8.5 5.8 -15.9 13.7 -18.4c8.0 2.5 16.7 9.9 13.7 18.4h1.6zM399.3 167.8v-5.8h1.4v5.8zM426 262v-57h64v57zM426.9 206.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM434.0 206.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM441.1 206.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM448.2 206.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM455.3 206.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM462.4 206.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM469.5 206.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM476.6 206.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM483.7 206.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM474.4 202.0h-32.8v-2.3h1.8c-3.2 -9.1 6.2 -17.0 14.7 -19.6c8.5 2.6 17.9 10.6 14.7 19.6h1.8zM457.3 181.5v-6.2h1.5v6.2zM490 262v-88h90v88zM490.8 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM497.8 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM504.7 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM511.6 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM518.5 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM525.4 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM532.4 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM539.3 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM546.2 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM553.1 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM560.1 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM567.0 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM573.9 175.0v-3.5q0-2.6 2.6-4.4q2.6 1.8 2.6 4.4v3.5zM495.0 172.0v-9.6h1.6v9.6zM502.2 172.0v-9.6h1.6v9.6zM509.4 172.0v-9.6h1.6v9.6zM512.4 162.6h-18.8v-1.3h1.0c-1.8 -5.2 3.5 -9.7 8.4 -11.3c4.9 1.5 10.2 6.0 8.4 11.3h1.0zM502.6 150.8v-3.5h0.8v3.5zM559.0 172.0v-9.6h1.6v9.6zM566.2 172.0v-9.6h1.6v9.6zM573.4 172.0v-9.6h1.6v9.6zM576.4 162.6h-18.8v-1.3h1.0c-1.8 -5.2 3.5 -9.7 8.4 -11.3c4.9 1.5 10.2 6.0 8.4 11.3h1.0zM566.6 150.8v-3.5h0.8v3.5zM578 262v-52h64v52zM578.9 211.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM586.0 211.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM593.1 211.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM600.2 211.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM607.3 211.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM614.4 211.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM621.5 211.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM628.6 211.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM635.7 211.0v-3.5q0-2.6 2.7-4.4q2.7 1.8 2.7 4.4v3.5zM583.0 208.0v-9.6h1.6v9.6zM590.2 208.0v-9.6h1.6v9.6zM597.4 208.0v-9.6h1.6v9.6zM600.4 198.6h-18.8v-1.3h1.0c-1.8 -5.2 3.5 -9.7 8.4 -11.3c4.9 1.5 10.2 6.0 8.4 11.3h1.0zM590.6 186.8v-3.5h0.8v3.5zM621.0 208.0v-9.6h1.6v9.6zM628.2 208.0v-9.6h1.6v9.6zM635.4 208.0v-9.6h1.6v9.6zM638.4 198.6h-18.8v-1.3h1.0c-1.8 -5.2 3.5 -9.7 8.4 -11.3c4.9 1.5 10.2 6.0 8.4 11.3h1.0zM628.6 186.8v-3.5h0.8v3.5zM642 262v-44h52v44zM642.9 219.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM650.3 219.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM657.7 219.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM665.2 219.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM672.6 219.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM680.0 219.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM687.5 219.0v-3.5q0-2.6 2.8-4.4q2.8 1.8 2.8 4.4v3.5zM647.0 216.0v-9.6h1.6v9.6zM654.2 216.0v-9.6h1.6v9.6zM661.4 216.0v-9.6h1.6v9.6zM664.4 206.6h-18.8v-1.3h1.0c-1.8 -5.2 3.5 -9.7 8.4 -11.3c4.9 1.5 10.2 6.0 8.4 11.3h1.0zM654.6 194.8v-3.5h0.8v3.5zM673.0 216.0v-9.6h1.6v9.6zM680.2 216.0v-9.6h1.6v9.6zM687.4 216.0v-9.6h1.6v9.6zM690.4 206.6h-18.8v-1.3h1.0c-1.8 -5.2 3.5 -9.7 8.4 -11.3c4.9 1.5 10.2 6.0 8.4 11.3h1.0zM680.6 194.8v-3.5h0.8v3.5z"/><path class="lit" style="--w:0.00" d="M117.6 197.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM246.8 229.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM342.1 195.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM304.1 218.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM-9.9 232.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM677.6 245.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1z"/><path class="lit" style="--w:0.13" d="M269.4 206.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM361.1 241.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM201.8 206.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM651.6 245.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM28.1 232.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM117.6 243.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1z"/><path class="lit" style="--w:0.27" d="M117.6 220.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM627.9 237.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM342.1 241.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM497.9 201.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM361.1 195.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM160.6 230.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1z"/><path class="lit" style="--w:0.40" d="M520.4 201.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM542.9 201.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM497.9 224.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM181.9 230.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM497.9 247.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM542.9 247.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1z"/><path class="lit" style="--w:0.53" d="M323.1 195.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM139.3 230.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM383.6 240.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM361.1 218.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM342.1 218.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM542.9 224.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1z"/><path class="lit" style="--w:0.67" d="M409.6 217.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM224.3 229.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM91.6 197.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM224.3 206.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM454.6 232.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM323.1 241.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1z"/><path class="lit" style="--w:0.80" d="M139.3 207.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM520.4 247.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM323.1 218.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM269.4 229.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1zM606.6 237.0v-8.1q0-3.1 3.4-4.9q3.4 1.8 3.4 4.9v8.1z"/></svg>
 </div>
 
 <header class="top">
@@ -70,7 +68,7 @@
 <section id="top" class="s-top" aria-label="Hello">
   <div class="panel hero on" data-from="-1" data-to=".34">
     <h1 class="hero-name">Ram Yadav<small>, automation developer in Jaipur</small></h1>
-    <img class="still" src="img/day/morning.webp" width="1600" height="900" alt="Ram leaning over big letters that spell his name, with Jaipur behind him at sunrise">
+    <img class="still" src="img/day/morning.webp" width="1600" height="900" loading="lazy" alt="Ram leaning over big letters that spell his name, with Jaipur behind him at sunrise">
     <p class="says" data-n="-1" aria-hidden="true"><span data-line hidden><b lang="hi">राम राम सा!</b> That’s hello in Jaipur.</span><span data-line hidden>Go on, pull my cheek.</span><span data-line hidden>Hey, that tickles!</span></p>
     <div class="hero-row">
       <p class="lede">I build automation for the dull part of a business.</p>
@@ -104,7 +102,7 @@
       </ol>
       <p class="row"><button class="more" type="button" data-open="d-visit">How it works</button><span class="tech">React Native, Cloudflare</span></p>
     </article>
-    <img class="still" src="img/day/visit.webp" width="1600" height="900" loading="lazy" alt="A small Ram on a scooter in front of a house, with a map pin, photos and a phone running the app">
+    <img class="still" src="img/day/visit.webp" width="1180" height="1080" loading="lazy" alt="A small Ram on a scooter in front of a house, with a map pin, photos and a phone running the app">
   </div>
 </section>
 
@@ -124,7 +122,7 @@
       </ol>
       <p class="row"><button class="more" type="button" data-open="d-nest">How it works</button><span class="tech">React Native, Supabase</span></p>
     </article>
-    <img class="still" src="img/day/home.webp" width="1600" height="900" loading="lazy" alt="A house with its front open like a doll’s house, green ticks on the things that were checked">
+    <img class="still" src="img/day/home.webp" width="1180" height="1080" loading="lazy" alt="A house with its front open like a doll’s house, green ticks on the things that were checked">
   </div>
 </section>
 
@@ -142,7 +140,7 @@
       <p>There are four smaller ones too: bulk upload, a signing queue, invoices and map images.</p>
       <p class="row"><button class="more" type="button" data-open="d-small">See the small ones</button></p>
     </article>
-    <img class="still" src="img/day/tools.webp" width="1600" height="900" loading="lazy" alt="Hawa Mahal with painted shutters">
+    <img class="still" src="img/day/tools.webp" width="1180" height="1080" loading="lazy" alt="Hawa Mahal with painted shutters">
   </div>
   <div class="panel left" data-from="12.58" data-to="13.44"><article class="card small" data-at="p-runner">
     <h3 data-words>Portal Entry Runner</h3>
@@ -197,19 +195,18 @@
       <li><button type="button">Maps and GIS</button><p>Coordinates in; land data, boundaries and map images out.</p></li>
       </ul>
     </article>
-    <img class="still" src="img/day/kites.webp" width="1600" height="900" loading="lazy" alt="Kites over the city in the late afternoon">
+    <img class="still" src="img/day/kites.webp" width="1180" height="1080" loading="lazy" alt="Kites over the city in the late afternoon">
   </div>
 </section>
 
 <section id="about" class="s-about" data-land=".3">
   <div class="panel right" data-from="19.62" data-to="20.36">
     <article class="card">
-      <img class="face" src="img/ram.webp" alt="Ram Yadav" width="720" height="720" loading="lazy">
-      <h2 data-words>Hi, I’m Ram.</h2>
+      <div class="hi"><h2 data-words>Hi, I’m Ram.</h2><img class="face" src="img/ram.webp" alt="Ram Yadav" width="720" height="720" loading="lazy"></div>
       <p>I’m <span class="age">22</span> and I live in Jaipur. I studied maths and physics, and my first job was data entry.</p>
       <p>That’s where I got hooked on one question: why is a person doing this by hand, every single day? I’ve been answering it ever since.</p>
     </article>
-    <img class="still" src="img/day/roof.webp" width="1600" height="900" loading="lazy" alt="Ram flying a kite from a rooftop">
+    <img class="still" src="img/day/roof.webp" width="1180" height="1080" loading="lazy" alt="Ram flying a kite from a rooftop">
   </div>
 </section>
 
@@ -218,12 +215,12 @@
     <article class="card">
       <h2 data-words>How I got here</h2>
       <ol class="years">
-        <li><b>2024</b><h3>Six months of folder sorting, done in two weeks</h3><p>My first job: 2–3 lakh folders to match against a spreadsheet by hand. I wrote a script that matched the messy names instead.</p></li>
-        <li><b>2025</b><h3>New field, first month</h3><p>Moved into GIS without ever having used GIS software. Learned it in a month, then automated about 70% of the production pipeline.</p></li>
-        <li><b>2026</b><h3>Portals, agents and apps</h3><p>The tools a team uses every day. I have a B.Sc.-B.Ed. in Maths and Physics and am doing a BCA alongside work; the rest I learned by building.</p></li>
+        <li><b>2024</b><h3>Six months of folder sorting, done in two weeks</h3><p>2–3 lakh folders had to be matched to a spreadsheet by hand. I wrote a script that did it.</p></li>
+        <li><b>2025</b><h3>New field, first month</h3><p>I had never used GIS software. Learned it in a month, then automated about 70% of the production pipeline.</p></li>
+        <li><b>2026</b><h3>Portals, agents and apps</h3><p>Tools a team uses every day. I have a B.Sc.-B.Ed. in Maths and Physics, and I’m doing a BCA alongside work.</p></li>
       </ol>
     </article>
-    <img class="still" src="img/day/sunset.webp" width="1600" height="900" loading="lazy" alt="Sunset over the city">
+    <img class="still" src="img/day/sunset.webp" width="1180" height="1080" loading="lazy" alt="Sunset over the city">
   </div>
 </section>
 
@@ -277,7 +274,7 @@
 </main>
 
 <dialog class="sheet" id="d-visit" aria-label="Field visit app">
-<button class="sheet-close" type="button">Close</button>
+<button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head">
     <h2>Field visit app</h2>
@@ -307,7 +304,7 @@
 </article>
 </dialog>
 <dialog class="sheet" id="d-nest" aria-label="Home inspection platform">
-<button class="sheet-close" type="button">Close</button>
+<button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head">
     <h2>Home inspection platform</h2>
@@ -343,7 +340,7 @@
 </article>
 </dialog>
 <dialog class="sheet" id="d-runner" aria-label="Portal Entry Runner">
-<button class="sheet-close" type="button">Close</button>
+<button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head">
     <h2>Portal Entry Runner</h2>
@@ -376,7 +373,7 @@
 </article>
 </dialog>
 <dialog class="sheet" id="d-agents" aria-label="Agent workflows that don’t guess">
-<button class="sheet-close" type="button">Close</button>
+<button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head">
     <h2>Agent workflows that don’t guess</h2>
@@ -418,7 +415,7 @@
 </article>
 </dialog>
 <dialog class="sheet" id="d-land" aria-label="Land rate from a map pin">
-<button class="sheet-close" type="button">Close</button>
+<button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head">
     <h2>Land rate from a map pin</h2>
@@ -442,7 +439,7 @@
 </article>
 </dialog>
 <dialog class="sheet" id="d-fill" aria-label="Portal auto-fill">
-<button class="sheet-close" type="button">Close</button>
+<button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head">
     <h2>Portal auto-fill</h2>
@@ -465,7 +462,7 @@
 </article>
 </dialog>
 <dialog class="sheet" id="d-dash" aria-label="A dashboard that talks in sentences">
-<button class="sheet-close" type="button">Close</button>
+<button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head">
     <h2>A dashboard that talks in sentences</h2>
@@ -489,7 +486,7 @@
 </article>
 </dialog>
 <dialog class="sheet" id="d-auction" aria-label="Every bank auction in the state, on one map">
-<button class="sheet-close" type="button">Close</button>
+<button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head">
     <h2>Every bank auction in the state, on one map</h2>
@@ -508,7 +505,7 @@
 </article>
 </dialog>
 <dialog class="sheet" id="d-small" aria-label="Smaller builds">
-<button class="sheet-close" type="button">Close</button>
+<button class="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <article>
   <header class="p-head"><h2>Smaller builds</h2></header>
   <div class="tools">
@@ -521,12 +518,12 @@
 </dialog>
 
 <dialog class="lightbox" aria-label="Screenshot">
-  <button class="lb-close" type="button">Close</button>
+  <button class="lb-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <img alt="">
 </dialog>
 
 <script src="connect.js?v=20261223" defer></script>
-<script type="module">if (document.documentElement.className === 'live') import('./app/main.js'); else import('./app/flat.js');</script>
+<script type="module">if (document.documentElement.classList.contains('live')) import('./app/main.js'); else import('./app/flat.js');</script>
 <script src="/visit.js?v=20261203" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8d06e799ebae47a8966e0bc18af4d934"}'></script>
 </body>
