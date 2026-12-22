@@ -7,16 +7,19 @@ import { setHour, sky } from './day.js';
 import { Ram } from './ram.js';
 import { Actor, Spring } from './actor.js';
 import { Figure } from './figure.js';
+import { Z } from './shots.js';
 
 const D = Math.PI / 180, V = (x, y, z) => new T.Vector3(x, y, z);
 const clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b), smooth = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); }, mix = (a, b, u) => a + (b - a) * u;
 
 // stop, hour of the day
+// stop, where the haze starts, how thick it is
+const HAZE = [[0, 16.2, .085], [.5, 14, .05], [1, 12, .030], [5, 15, .017], [6, 17, .015], [12, 19, .013], [18, 19, .012], [19, 26, .010], [21, 17, .017], [22, 24, .012]];
 const HOURS = [[0, 6.35], [1, 7.1], [3, 8.8], [5, 10.4], [6, 11.2], [11, 13.2], [12, 14.8], [18, 16.3], [19, 16.9], [20, 17.65], [21, 18.2], [22, 20.2], [23, 20.5]];
 // stop, where the sun (later the moon) stands, its size, its glow, its colour and strength
 const DISC = [
-  [0, .030, .150, .150, 1, '#ffd49a', 1.45], [.9, .03, .36, .11, .8, '#fff0d0', 1.5], [2, -.3, 1.2, .06, .5, '#fff4e0', 1.5], [12, .5, 1.2, .06, .4, '#fff4e0', 1.5], [19, .9, .42, .09, .8, '#ffd28e', 1.5],
-  [20, .34, .125, .125, 1, '#ffb36b', 1.5], [21, .30, .062, .135, 1, '#ff9a5c', 1.4], [21.45, .30, -.24, .13, .5, '#ff8a5e', 1.2], [21.5, -.42, .10, .046, .2, '#e8edff', 1.1], [22, -.40, .33, .046, .30, '#e8edff', 1.15], [23, -.30, .60, .046, .35, '#e8edff', 1.2],
+  [0, .148, .098, .088, 1, '#ffc27a', 1.45], [.9, .06, .36, .11, .8, '#fff0d0', 1.5], [2, -.3, 1.2, .06, .5, '#fff4e0', 1.5], [12, .5, 1.2, .06, .4, '#fff4e0', 1.5], [19, .9, .42, .09, .8, '#ffd28e', 1.5],
+  [20, .30, .150, .105, 1, '#ff9f4c', 1.4], [21, .17, .085, .118, 1, '#ff7a3a', 1.35], [21.45, .17, -.24, .118, .5, '#ff6a40', 1.2], [21.5, -.42, .10, .046, .2, '#e8edff', 1.1], [22, -.40, .33, .046, .30, '#e8edff', 1.15], [23, -.30, .60, .046, .35, '#e8edff', 1.2],
 ].map(k => { k[5] = new T.Color(k[5]); return k; });
 
 function along(keys, t) {
@@ -45,11 +48,11 @@ function phoneShape(w, h, r, d) {
 
 // a phone taller than a house, with real screens of the app
 class Phone {
-  constructor(urls, mat, h = 2.5) {
+  constructor(pics, mat, h = 2.5) {
     const sh = h * .94, sw = sh * 540 / 1137;
     this.group = new T.Group();
     this.body = new T.Mesh(paint(phoneShape(sw + h * .045, h, h * .062, h * .055), '#23262e'), mat);
-    this.pics = urls.map(picture);
+    this.pics = pics;
     this.screen = screen(sw, sh, { radius: h * .045, a: this.pics[0] });
     this.screen.position.z = h * .0275 + .004;
     this.group.add(this.body, this.screen);
@@ -77,13 +80,13 @@ export class World {
     this.base = base;
     this.scene = new T.Scene();
     this.zones = [];
+    this.pictures = [];
     this.now = 0;
     this.sky = makeSky();
-    this.hills = makeHills([[-150, 3, 34, 1.2, .22, 46], [-104, 1, 22, 4.1, .5, 0], [-72, -1, 12, 7.7, .8, 0]]);
+    this.hills = makeHills([[-150, 1, 21, 1.2, .22, 46], [-104, 0, 13, 4.1, .5, 0], [-72, -1, 7, 7.7, .8, 0]]);
     this.ground = makeGround();
     this.scene.add(this.sky, this.hills, this.ground);
     this.sun = new SunShadow(2048);
-    light.uFog.value.set(17, .013);
     this.grow = { value: 0 };
     this.focus = V(0, 3, 0);
     this.mat = plaster();
@@ -92,13 +95,30 @@ export class World {
     this.scene.add(this.petals.mesh);
   }
 
-  zone(from, to) {
+  // shown while the clock is between from and to; dz moves the whole place along the road
+  zone(from, to, dz = 0) {
     const g = new T.Group();
     g.visible = false;
+    g.position.z = dz;
     this.zones.push({ g, from, to });
     this.scene.add(g);
     return g;
   }
+
+  // tall windows: he is bigger above the letters, and the things of a scene stand closer together
+  setNarrow(on) {
+    this.narrow = on;
+    if (this.big) {
+      const s = on ? 2.15 : 1.16;
+      this.big.root.scale.setScalar(s);
+      this.big.root.position.set(on ? .16 : .10, 0, on ? -2.1 : -1.15);
+      this.actor.home = on ? 5.75 : 4.66;
+      this.grips.forEach((g, i) => { g.size = on ? 2.0 : 1.22; g.m.scale.set(g.size * g.s, g.size, g.size); g.m.position.x = on ? [-2.85, 3.0][i] : g.x; });
+    }
+    if (this.phone) { this.phone.group.position.x = this.stand.position.x = this.stand2.position.x = this.phoneX = on ? -.55 : 1.35; }
+  }
+
+  pic(name) { const p = picture(`${this.base}img/${name}.webp`); this.pictures.push(p); return p; }
 
   asset(name) { return `${this.base}assets/${name}`; }
 
@@ -110,7 +130,7 @@ export class World {
       step(loadPack(this.asset('letters.bin'))), step(loadPack(this.asset('ram.bin'))), step(loadLines(this.asset('ram-hair.bin'))),
       step(loadPack(this.asset('houses.bin'))), step(loadPack(this.asset('props.bin'))), step(Promise.all([loadPack(this.asset('figure.bin')), loadPack(this.asset('mini-head.bin'))])),
     ]);
-    Object.assign(this, { houses, props, small });
+    Object.assign(this, { houses, props, small, lines });
     this.hero(letters, ram, lines);
     this.street();
   }
@@ -134,13 +154,14 @@ export class World {
     big.root.position.set(.10, 4.66, -1.15);
     big.root.scale.setScalar(1.16);
     big.shared.uCut.value = 1.74;
+    big.shared.uFill.value.setRGB(.66, .60, .59);        // a soft light from the front, so his face is never in the dark
     z.add(big.root);
-    this.grips = [[-1.93, 1], [2.22, -1]].map(([x, s], i) => {
+    this.grips = [[-2.72, 1], [2.22, -1]].map(([x, s], i) => {
       const m = new T.Mesh(pack.grip, big.handMaterial);
       m.position.set(x, 3.02, .53);
       m.scale.set(1.22 * s, 1.22, 1.22);
       z.add(m);
-      return { m, x, s, up: new Spring(-1.6, 120, 13), i };
+      return { m, x, s, size: 1.22, up: new Spring(-1.6, 120, 13), i };
     });
     this.wave = new T.Mesh(pack.wave, big.handMaterial);
     this.wave.visible = false;
@@ -198,7 +219,7 @@ export class World {
     rider.torso.add(this.pocket);
     bike.add(body);
     this.scene.add(bike);
-    this.route = new T.CatmullRomCurve3([V(.12, 0, -2.9), V(.22, 0, -5.4), V(-.06, 0, -8.6), V(.05, 0, -11.6), V(-.35, 0, -14.2), V(-1.35, 0, -15.9), V(-1.95, 0, -16.9)]);
+    this.route = new T.CatmullRomCurve3([V(.12, 0, -2.9), V(.22, 0, -5.4), V(-.06, 0, -8.6), V(.05, 0, -13), V(-.05, 0, -18), V(-.6, 0, -21.4), V(-1.4, 0, -23), V(-1.95, 0, -23.9)]);
     this.lean = new Spring(0, 60, 9);
     this.bob = new Spring(0, 240, 9);
     this.head = new Spring(0, 40, 9);
@@ -218,20 +239,24 @@ export class World {
   }
 
   square() {
-    const z = this.squareZone = this.zone(1.1, 6.2), h = this.houses, p = this.props, c = -18;
+    const z = this.squareZone = this.zone(1.1, 6.05, Z.square + 18), h = this.houses, p = this.props, c = -18;
     const rows = { shops: [], haveli: [], tea: [], tower: [] };
-    for (const [n, a, R, s] of [['shops', 34, 7.3, 1.1], ['haveli', 60, 7.4, 1.1], ['tea', 84, 7.2, 1.1], ['tower', 104, 7.3, 1.1], ['shops', 124, 7.4, 1.1], ['haveli', 151, 8.0, 1.25], ['tower', 209, 8.0, 1.25], ['shops', 230, 8.4, 1.2], ['tea', 256, 7.4, 1.1], ['haveli', 280, 7.4, 1.1], ['shops', 304, 7.4, 1.1], ['tower', 327, 7.2, 1.1]]) rows[n].push([Math.sin(a * D) * R, c + Math.cos(a * D) * R, a + 180, s]);
+    for (const [n, a, R, s] of [['haveli', 60, 7.4, 1.1], ['tea', 84, 7.2, 1.1], ['tower', 104, 7.3, 1.1], ['shops', 124, 7.4, 1.1], ['haveli', 143, 9.2, 1.25], ['tower', 217, 9.4, 1.25], ['shops', 233, 8.8, 1.2], ['tea', 256, 7.4, 1.1], ['haveli', 280, 7.4, 1.1], ['shops', 304, 7.4, 1.1]]) rows[n].push([Math.sin(a * D) * R, c + Math.cos(a * D) * R, a + 180, s]);
     rows.haveli.push([-2.75, -20.2, 24, 1.12]);        // the house he has come to see
     rows.tower.push([4.15, -21.0, -28, 1.05]);         // the office
     for (const n in rows) z.add(crowd(h[n], this.mat, rows[n]));
     z.add(crowd(p.neem, this.mat, [[-5.0, -16.6, 0, 1.15], [5.4, -17.6, 90, 1.2], [-4.6, -21.6, 40, 1.1], [1.2, -23.6, 10, 1.3]]));
     z.add(crowd(p.lamp, this.mat, [[-4.0, -18.4, 40], [3.0, -15.4, 0], [2.4, -22.6, 0]]));
+    this.taxi = new T.Mesh(p.rickshaw, this.mat);
+    this.taxi.scale.setScalar(1.12);
+    z.add(this.taxi);
     z.add(crowd(p.cow, this.mat, [[3.5, -16.4, 150, 1.05]]));
     z.add(crowd(p.cart, this.mat, [[-3.8, -15.6, 60, 1]]));
 
-    const phone = this.phone = new Phone(['visit-pin', 'visit-camera', 'visit-send'].map(n => `${this.base}img/${n}.webp`), this.toy, 2.55);
+    const phone = this.phone = new Phone(['visit-pin', 'visit-camera', 'visit-send'].map(n => this.pic(n)), this.toy, 2.55);
     const stand = new T.Mesh(paint(new T.CylinderGeometry(.62, .72, .16, 32), '#fdf0df'), this.mat), stand2 = new T.Mesh(paint(new T.CylinderGeometry(.80, .86, .07, 32), '#e3a08c'), this.mat);
     stand.position.set(1.35, .11, -17.6); stand2.position.set(1.35, .035, -17.6);
+    this.stand = stand; this.stand2 = stand2; this.phoneX = 1.35;
     phone.group.position.set(1.35, 1.50, -17.6);
     phone.group.rotation.set(-.05, -.16, 0);
     this.phoneUp = new Spring(0, 70, 10);
@@ -300,11 +325,13 @@ export class World {
     this.bike.visible = false;
     setHour(9.4);
     this.scene.updateMatrixWorld(true);
-    this.sun.render(this.r, this.scene, V(-2.4, 1, -19.4), 4);
+    this.sun.render(this.r, this.scene, V(-2.4, 1, Z.square - 1.4), 4);
     [[[-.9, 1.3, -14.6], [-2.7, 1.25, -20.2]], [[-1.75, .62, -17.5], [-2.42, .60, -19.6]], [[-.5, 2.2, -17.3], [-2.75, 1.7, -20.4]]].forEach(([eye, look], i) => {
       const rt = new T.WebGLRenderTarget(512, 384, { samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter });
+      for (const p of [eye, look]) p[2] += Z.square + 18;
       cam.position.set(...eye); cam.lookAt(...look); cam.updateMatrixWorld();
       this.r.setRenderTarget(rt);
+      this.r.clear();
       this.r.render(this.scene, cam);
       const u = this.photos[i].s.material.uniforms;
       u.uA.value = u.uB.value = rt.texture;
@@ -316,7 +343,7 @@ export class World {
   }
 
   house(m) {
-    const z = this.homeZone = this.zone(4.7, 12.2), p = this.props, h = this.houses, at = this.at = new T.Group();
+    const z = this.homeZone = this.zone(4.4, 11.78, Z.home + 34), p = this.props, h = this.houses, at = this.at = new T.Group();
     at.position.set(0, 0, -34);
     z.add(at);
     const add = (n, x = 0, y = 0, zz = 0, parent = at) => { const o = new T.Mesh(m[n], this.mat); o.position.set(x, y, zz); parent.add(o); return o; };
@@ -335,7 +362,7 @@ export class World {
       [9, -.55, 2.86, .1], [9, 1.18, 2.98, -.3], [9, .98, 2.62, .8],
     ].map(([s, x, y, zz], i) => { const k = tick('#2f8f4e', s === 8 ? .21 : .27); k.position.set(x, y, zz); at.add(k); return { k, s, late: (i % 7) * .055, on: new Spring(0, 190, 13) }; });
 
-    const phone = this.phone2 = new Phone(['nest-plan', 'nest-camera', 'nest-list'].map(n => `${this.base}img/${n}.webp`), this.toy, 1.9);
+    const phone = this.phone2 = new Phone(['nest-plan', 'nest-camera', 'nest-list'].map(n => this.pic(n)), this.toy, 1.9);
     phone.group.position.set(2.95, 1.5, .9);
     at.add(phone.group);
     this.phone2S = new Spring(0, 60, 10);
@@ -348,8 +375,8 @@ export class World {
   }
 
   palace(m) {
-    const z = this.mahalZone = this.zone(11.1, 19.6), p = this.props, g = new T.Group(), o = new T.Object3D();
-    g.position.set(0, .10, -50);
+    const z = this.mahalZone = this.zone(11.1, 19.6, Z.mahal + 66), p = this.props, g = new T.Group();
+    g.position.set(0, .10, -66);
     z.add(g);
     g.add(new T.Mesh(m.wall, this.mat));
     const bays = [];
@@ -358,17 +385,19 @@ export class World {
     this.windows = OPEN.map(([x, y], i) => {
       const leaf = [-1, 1].map(s => { const l = new T.Mesh(m.shutter, this.mat); l.position.set(x + s * .585, y + .03, .075); if (s > 0) l.rotation.y = Math.PI; g.add(l); return l; });
       const [name, ratio] = TOOLS[i], w = Math.min(2.75, 1.95 * ratio), hh = w / ratio;
-      const pic = screen(w + .09, hh + .09, { radius: .05, edge: .045, a: picture(`${this.base}img/${name}.webp`) });
+      const pic = screen(w + .09, hh + .09, { radius: .05, edge: .045, a: this.pic(name) });
       g.add(pic);
       return { x, y, leaf, pic, w, h: hh, open: new Spring(0, 42, 9), out: new Spring(0, 34, 9.5) };
     });
-    z.add(crowd(p.ashoka, this.mat, [[-6.2, -47.4, 0, 1.4], [6.2, -47.4, 40, 1.4], [-7.6, -49, 90, 1.6], [7.6, -49, 130, 1.6]]));
-    z.add(crowd(p.lamp, this.mat, [[-3.4, -46.6, 0, 1.1], [3.4, -46.6, 0, 1.1]]));
-    z.add(crowd(p.cow, this.mat, [[-4.6, -45.4, -30, 1.2], [5.2, -44.6, 190, 1.1]]));
-    z.add(crowd(p.rickshaw, this.mat, [[2.5, -45.2, 172, 1.2]]));
-    z.add(crowd(p.cart, this.mat, [[-2.3, -45.7, 8, 1.1]]));
+    z.add(crowd(p.ashoka, this.mat, [[-6.2, -63.4, 0, 1.4], [6.2, -63.4, 40, 1.4], [-7.6, -65, 90, 1.6], [7.6, -65, 130, 1.6]]));
+    z.add(crowd(p.lamp, this.mat, [[-3.4, -62.6, 0, 1.1], [3.4, -62.6, 0, 1.1]]));
+    z.add(crowd(p.cow, this.mat, [[-4.6, -61.4, -30, 1.2], [5.2, -60.6, 190, 1.1]]));
+    this.taxi2 = new T.Mesh(p.rickshaw, this.mat);
+    this.taxi2.scale.setScalar(1.2);
+    z.add(this.taxi2);
+    z.add(crowd(p.cart, this.mat, [[-2.3, -61.7, 8, 1.1]]));
     const h = this.houses;
-    z.add(crowd(h.haveli, this.mat, [[-7.0, -51.4, 6, 1.35], [7.2, -51.6, -6, 1.35], [12.2, -52.4, -10, 1.4]]), crowd(h.shops, this.mat, [[-9.8, -51.6, 8, 1.35], [9.8, -51.8, -8, 1.35]]), crowd(h.tower, this.mat, [[-12.3, -52, 10, 1.4]]));
+    z.add(crowd(h.haveli, this.mat, [[-7.0, -67.4, 6, 1.35], [7.2, -67.6, -6, 1.35], [12.2, -68.4, -10, 1.4]]), crowd(h.shops, this.mat, [[-9.8, -67.6, 8, 1.35], [9.8, -67.8, -8, 1.35]]), crowd(h.tower, this.mat, [[-12.3, -68, 10, 1.4]]));
   }
 
   kites() {
@@ -377,23 +406,26 @@ export class World {
       const k = kite(a, b, style, i * .37), th = new Thread(26, '#fff1de', 1.1);
       k.scale.setScalar(1.75);
       z.add(k, th.mesh);
-      return { k, th, i, p: V(...[[-4.4, 14.6, -60], [.2, 15.6, -62], [4.5, 14.4, -60], [-1.9, 12.4, -59], [2.7, 12.1, -58], [6.6, 11.6, -61], [-5.4, 11.3, -61]][i]), gust: new Spring(0, 50, 6), roll: 0 };
+      return { k, th, i, p: V(...[[-3.9, 15.1, 0], [.5, 15.8, -1], [4.5, 14.9, 0], [-1.5, 12.9, 1], [2.3, 12.4, 1.5], [5.3, 11.6, 0], [-4.3, 10.9, 0]][i]).add(V(0, 0, Z.kites)), n: V(...[[-2.2, 16.3, 0], [2.1, 16.5, 0], [-2.7, 14.1, 0], [1.3, 14.3, 0], [-1.3, 12.0, 0], [2.8, 12.2, 0], [.6, 10.2, 0]][i]).add(V(0, 0, Z.kites)), gust: new Spring(0, 50, 6), roll: 0 };
     });
     this.flock = Array.from({ length: 11 }, (_, i) => {
       const [a, b, s] = KITES[(i * 3 + 1) % 7], k = kite(a, b, s, i * .77);
       k.scale.setScalar(.8 + (i % 3) * .25);
       z.add(k);
-      return { k, p: V((i * 7.3) % 34 - 17, 11 + (i * 3.7) % 11, -76 - (i * 5.1) % 24), i };
+      return { k, p: V((i * 7.3) % 34 - 17, 11 + (i * 3.7) % 11, Z.kites - 16 - (i * 5.1) % 24), i };
     });
   }
 
   roof(m) {
     const z = this.roofZone = this.zone(18.6, 21.9), h = this.houses, g = new T.Group(), Y = 2.2;
-    g.position.set(0, Y, -78);
+    g.position.set(0, Y, Z.roof);
     z.add(g);
     g.add(new T.Mesh(m.terrace, this.mat));
-    const rows = { shops: [[-6.6, -80.5, 0, 1.2], [5.9, -84.6, 0, 1.3], [-1.6, -86.2, 0, 1.3], [11.4, -83.6, -14, 1.3]], haveli: [[6.4, -79.6, -10, 1.0], [-9.6, -83.4, 10, 1.2], [2.3, -87.4, 0, 1.2], [-12.6, -79.4, 20, 1.2]], tea: [[-5.4, -85.0, 0, 1.4], [9.2, -79.8, -8, 1.3]], tower: [[-8.0, -87.0, 0, 1.2], [8.6, -87.4, 0, 1.15]] };
-    for (const n in rows) z.add(crowd(h[n], this.mat, rows[n]));
+    const rows = { shops: [[-6.6, -96.5, 0, 1.2], [5.9, -100.6, 0, 1.3], [-1.6, -102.2, 0, 1.3], [11.4, -99.6, -14, 1.3]], haveli: [[6.4, -95.6, -10, 1.0], [-9.6, -99.4, 10, 1.2], [2.3, -103.4, 0, 1.2], [-12.6, -95.4, 20, 1.2]], tea: [[-5.4, -101, 0, 1.4], [9.2, -95.8, -8, 1.3]], tower: [[-8.0, -103, 0, 1.2], [8.6, -103.4, 0, 1.15]] };
+    const town = new T.Group();
+    for (const n in rows) town.add(crowd(h[n], this.mat, rows[n]));
+    z.add(town);
+    town.position.z = Z.roof + 94;
     const f = this.flyer = new Figure(...this.small);
     f.root.scale.setScalar(.225);
     f.root.position.set(.55, 1.84 * .225, .55);
@@ -410,7 +442,7 @@ export class World {
     this.slack = new Thread(18, '#fff6e6', 1.3);
     z.add(this.hero2, this.line.mesh, this.slack.mesh);
     this.tug = new Spring(0, 55, 6);
-    this.kiteAt = V(4, 7, -84);
+    this.kiteAt = V(4, 7, Z.roof - 6);
     this.handAt = V(0, 0, 0);
   }
 
@@ -424,11 +456,11 @@ export class World {
       b.castsShadow = false;
       return [a, b];
     };
-    put(m.palace, 0, 0, -117, 1.62);
-    this.boats = [put(m.boat, -4.6, .02, -106.5, 1.5, .4), put(m.boat, 5.4, .02, -109, 1.5, 2.7)];
+    put(m.palace, 0, 0, Z.lake - 19.5, 1.62);
+    this.boats = [put(m.boat, -4.6, .02, Z.lake - 9, 1.5, .4), put(m.boat, 5.4, .02, Z.lake - 11.5, 1.5, 2.7)];
     // paper lanterns drift up all evening; small clay lamps float near the steps
     this.lamps = new T.InstancedMesh(m.lantern, this.mat, 34);
-    this.lampData = Array.from({ length: 34 }, (_, i) => ({ x: ((i * 7.9) % 30) - 15, z: -104 - (i * 4.7) % 22, y: (i * 2.3) % 15, v: .22 + (i % 5) * .035, s: .8 + (i % 4) * .18, p: i * 1.3 }));
+    this.lampData = Array.from({ length: 34 }, (_, i) => ({ x: ((i * 7.9) % 30) - 15, z: Z.lake - 6.5 - (i * 4.7) % 22, y: (i * 2.3) % 15, v: .22 + (i % 5) * .035, s: .8 + (i % 4) * .18, p: i * 1.3 }));
     this.lamps.frustumCulled = false;
     this.lamps.castsShadow = false;
     z.add(this.lamps);
@@ -449,14 +481,15 @@ export class World {
     this.now = now;
     light.uTime.value = now % 1000;
     const [ha, hb, hk] = along(HOURS, t);
-    setHour(this.hourOverride ?? mix(ha[1], hb[1], hk));
+    setHour(this.hour = this.hourOverride ?? mix(ha[1], hb[1], hk));
     const [a, b, k] = along(DISC, t);
     sky.uDisc.value.set(mix(a[1], b[1], k), mix(a[2], b[2], k) + (this.sunDown || 0), -1).normalize();
     sky.uDiscSize.value = mix(a[3], b[3], k);
     sky.uGlow.value = mix(a[4], b[4], k);
     sky.uDiscCol.value.copy(a[5]).lerp(b[5], k).multiplyScalar(mix(a[6], b[6], k));
+    const [fa, fb, fk] = along(HAZE, t);
+    light.uFog.value.set(mix(fa[1], fb[1], fk) + Math.max(0, cam.position.z - 15.4), mix(fa[2], fb[2], fk));
     this.hills.position.set(cam.position.x * .92, 0, cam.position.z);
-    this.hills.visible = t < 21.3 || t > 21.3;
     for (const z of this.zones) z.g.visible = t > z.from && t < z.to;
     this.petals.update(dt);
 
@@ -481,8 +514,8 @@ export class World {
     const w = this.waving, wk = w.k.to(w.on ? 1 : 0, dt), away = smooth(.15, .6, t);
     this.grips.forEach(g => {
       const up = g.up.step(dt), lift = g.i === 1 ? smooth(.0, .35, wk) : 0;
-      g.m.position.y = 3.36 + up - lift * 1.0 - away * .9;
-      g.m.position.z = .53 - lift * .5;
+      g.m.position.y = 3.02 + .28 * g.size + up - lift * 1.0 - away * .9;
+      g.m.position.z = -.12 + .53 * g.size - lift * .5;
       g.m.rotation.z = Math.sin(now * 1.3 + g.i * 2) * .012;
       g.m.visible = g.m.position.y > 2.2;
     });
@@ -524,6 +557,10 @@ export class World {
   }
 
   playVisit(t, dt, now) {
+    // round the square, slowly
+    const ta = now * .16 + 2.2;
+    this.taxi.position.set(Math.cos(ta) * 5.75, Math.abs(Math.sin(now * 19)) * .006, -18 + Math.sin(ta) * 5.75);
+    this.taxi.rotation.set(0, -ta - Math.PI / 2, Math.sin(now * 7) * .006);
     const { pin, phone } = this, up = this.phoneUp.to(t > 2.15 ? 1 : 0, dt);
     phone.group.position.y = 1.50 - (1 - up) * 3.2 + Math.sin(now * 1.2) * .012;
     phone.group.rotation.y = -.16 + (1 - up) * 2.2 + Math.sin(now * .7) * .03;
@@ -531,7 +568,8 @@ export class World {
     phone.update(t < 3.5 ? 0 : t < 4.5 ? 1 : 2, dt);
 
     const down = t > 2.72, y = this.pinY.to(down ? 0 : 5, dt);
-    pin.position.y = Math.max(y, 0) + .04 + (down ? 0 : 0);
+    pin.position.y = Math.max(y, 0) + .04;
+    pin.visible = down || y < 4.8;
     const hit = y < 0 ? y : 0;
     pin.scale.set(1 - hit * .35, 1 + hit * .6, 1 - hit * .35);
     pin.rotation.y = now * .6;
@@ -547,14 +585,14 @@ export class World {
       p.s.visible = k > .03 && back < .985;
       if (!p.s.visible) return;
       const x = [-2.9, -1.75, -.62][i], y0 = 2.75 + [0, .22, .02][i];
-      p.s.position.set(mix(mix(-2.4, x, k), 1.3, back), mix(mix(1.0, y0, k), 1.6, back) + Math.sin(now * 1.4 + i) * .03 + Math.sin(back * Math.PI) * .5, mix(mix(-19.4, -17.6 + i * .12, k), -17.45, back));
+      p.s.position.set(mix(mix(-2.4, x, k), this.phoneX, back), mix(mix(1.0, y0, k), 1.6, back) + Math.sin(now * 1.4 + i) * .03 + Math.sin(back * Math.PI) * .5, mix(mix(-19.4, -17.6 + i * .12, k), -17.45, back));
       p.s.rotation.set(-.05, .30 - back * .3, [.10, -.05, .07][i] * k * (1 - back));
       p.s.scale.setScalar(Math.max(.01, k * (1 - back * .8)));
       p.s.material.uniforms.uFlash.value = p.flash * p.flash;
     });
 
     // the file travels to the office, and is ticked off there
-    const go = smooth(4.55, 4.95, t), from = [1.35, 2.75, -17.6], to = [4.0, 1.75, -19.9];
+    const go = smooth(4.55, 4.95, t), from = [this.phoneX, 2.75, -17.6], to = [4.0, 1.75, -19.9];
     const at = (s, o) => o.set(mix(from[0], to[0], s), mix(from[1], to[1], s) + Math.sin(s * Math.PI) * 1.25, mix(from[2], to[2], s));
     this.arc.mesh.visible = go > .01;
     if (this.arc.mesh.visible) { this.arc.set(at); this.arc.uniforms.uUpTo.value = go; }
@@ -570,7 +608,7 @@ export class World {
     const open = s.open.to(on(7.55, 10.75), dt), roof = s.roof.to(on(8.62), dt), people = s.people.to(on(6.58), dt), papers = s.papers.to(on(9.62, 10.72), dt), badge = s.badge.to(on(10.72), dt);
     this.leafL.rotation.y = -open * 122 * D;
     this.leafR.rotation.y = open * 122 * D;
-    this.family.scale.set(1 + Math.max(0, 1 - people) * .0, Math.max(.001, people), 1);
+    this.family.scale.set(1, Math.max(.001, people), 1);
     this.family.visible = people > .02;
     this.family.position.y = .02 + Math.abs(Math.sin(now * 3.4)) * .035 * on(6.6, 7.5);
     this.onRoof.visible = roof > .01;
@@ -588,12 +626,15 @@ export class World {
     for (const k of this.ticks) k.k.material.uniforms.uS.value = Math.max(0, k.on.to(t > k.s - .32 + k.late && t < k.s + (k.s === 8 ? .62 : .72) || t > 10.8 && k.s !== 8 && k.s !== 7 ? 1 : 0, dt));
     const ph = this.phone2S.to(on(5.55, 11.7), dt), g = this.phone2.group;
     g.visible = ph > .02 && !this.narrow;
-    g.position.set(2.95 + on(6.6, 7.5) * 0, 1.35 - (1 - ph) * 3.6 + Math.sin(now * 1.1) * .03, .9);
+    g.position.set(2.95, 1.35 - (1 - ph) * 3.6 + Math.sin(now * 1.1) * .03, .9);
     g.rotation.y = -.34 + (1 - ph) * 2 + Math.sin(now * .6) * .05;
     this.phone2.update(t < 6.5 ? 0 : t < 9.5 ? 1 : 2, dt);
   }
 
   playMahal(t, dt, now) {
+    const tx = 15 - (now * 1.15) % 30;
+    this.taxi2.position.set(tx, Math.abs(Math.sin(now * 19)) * .006, -61.0);
+    this.taxi2.rotation.set(0, Math.PI, Math.sin(now * 7) * .006);
     this.windows.forEach((w, i) => {
       const n = 13 + i, open = w.open.to(t > n - .62 ? 1 : 0, dt), out = w.out.to(t > n - .42 && t < n + .48 ? 1 : 0, dt), side = i % 2 ? -1 : 1;
       w.leaf[0].rotation.y = -open * 128 * D;
@@ -617,11 +658,12 @@ export class World {
     const show = smooth(17.9, 19, t);
     this.fleet.forEach(f => {
       const g = f.gust.to(this.gustAt === f.i ? 1 : 0, dt), p = this.tmp ||= V(0, 0, 0);
-      const spread = this.narrow ? .56 : 1, rise = smooth(18.0 + f.i * .08, 18.8 + f.i * .06, t);
-      p.set((f.p.x) * spread, f.p.y - (1 - rise) * 9 + (this.narrow ? .8 : 0), f.p.z);
-      this.fly(f.k, p, now, f.i, 1 + g * 1.6);
+      const rise = smooth(18.0 + f.i * .08, 18.8 + f.i * .06, t);
+      p.copy(this.narrow ? f.n : f.p);
+      p.y -= (1 - rise) * 9;
+      this.fly(f.k, p, now, f.i, (this.narrow ? .45 : .85) + g * .9);
       f.k.rotation.z += g * Math.sin(now * 7) * .4;
-      f.k.scale.setScalar((this.narrow ? 1.25 : 1.75) * (1 + g * .22));
+      f.k.scale.setScalar((this.narrow ? 1.2 : 1.75) * (1 + g * .22));
       f.k.material.uniforms.uGust.value = g;
       f.k.visible = f.th.mesh.visible = t < 20.3;
       const e = f.k.position, tail = V(e.x * .55 - 1.5, -4, e.z + 13);
@@ -635,7 +677,7 @@ export class World {
     const f = this.flyer, side = this.narrow ? .5 : 1, cyc = now * .9, pull = Math.sin(cyc * 2.2), k = this.kiteAt;
     // the kite climbs when he pulls and slides when he lets go
     this.tug.to(Math.max(0, pull) * .8, dt);
-    k.set((3.6 + Math.sin(cyc * .5) * 1.5 + Math.sin(cyc * 1.1) * .4) * side, 7.0 + Math.sin(cyc * .7) * .6 + this.tug.x * .8 + smooth(20.4, 21.2, t) * .9, -83.5);
+    k.set((3.6 + Math.sin(cyc * .5) * 1.5 + Math.sin(cyc * 1.1) * .4) * side, 6.2 + Math.sin(cyc * .7) * .5 + this.tug.x * .7 + smooth(20.3, 21, t) * 1.7, Z.roof - 5.5);
     this.hero2.position.copy(k);
     this.hero2.rotation.set(-.35, -.25 + Math.sin(cyc * .8) * .2, -Math.cos(cyc * .5) * .32 - Math.cos(cyc * 1.1) * .18);
     this.hero2.material.uniforms.uGust.value = this.tug.x * .6;
@@ -655,7 +697,6 @@ export class World {
     this.line.set((s, o) => o.set(mix(hand.x, k.x, s), mix(hand.y, k.y - .06, s) - Math.sin(s * Math.PI) * .55, mix(hand.z, k.z, s)));
     const reel = this.reel.getWorldPosition(V(0, 0, 0));
     this.slack.set((s, o) => o.set(mix(low.x, reel.x, s) + Math.sin(s * 9 + now) * .015, mix(low.y, reel.y, s) - Math.sin(s * Math.PI) * .22, mix(low.z, reel.z, s)));
-    this.reel.children.length;
     this.reel.rotation.x += this.tug.v * dt * 3;
   }
 
@@ -673,7 +714,7 @@ export class World {
     });
     this.lamps.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < 26; i++) {
-      o.position.set(((i * 5.3) % 13 - 6.5) + Math.sin(now * .2 + i) * .15, .05 + Math.sin(now * 1.3 + i * 2) * .008, -101.2 - (i * 1.9) % 6.4);
+      o.position.set(((i * 5.3) % 13 - 6.5) + Math.sin(now * .2 + i) * .15, .05 + Math.sin(now * 1.3 + i * 2) * .008, Z.lake - 3.7 - (i * 1.9) % 6.4);
       o.rotation.set(0, i, 0);
       o.scale.setScalar(.9 + .25 * Math.sin(now * 6 + i * 4));
       o.updateMatrix();
@@ -693,19 +734,19 @@ export class World {
   }
 
   // the message leaves as a lantern
-  send(from) { this.wish.from = from.clone(); this.wish.t = 0; this.water.material.uniforms.uRing.value.set(from.x, -103, 0, 0); }
+  send(from) { this.wish.from = from.clone(); this.wish.t = 0; this.water.material.uniforms.uRing.value.set(from.x, Z.lake - 5.5, 0, 0); }
 
   // where shadows are needed at this moment: [centre, radius], or nothing
   shade(t, cam, path) {
     const f = this.focus;
     if (t < .5) return [f.set(.4, 2.6, -.4), 7.4];
     if (t < 2.35) return [f.set(0, .8, cam.position.z - 4.6), 6.2];
-    if (t < 5.35) return [f.set(.2, 1.2, -18.8), 6.6];
-    if (t < 11.6) return [f.set(.2, 1.4, -34), 5.0];
-    if (t < 12.4) return [f.set(0, 3, -49), 8.2];
-    if (t < 18.45) return [f.copy(path.look).setZ(-49), 4.4];
+    if (t < 5.35) return [f.set(.2, 1.2, Z.square - .8), 6.6];
+    if (t < 11.6) return [f.set(.2, 1.4, Z.home), 5.0];
+    if (t < 12.4) return [f.set(0, 3, Z.mahal + 1), 8.2];
+    if (t < 18.45) return [f.copy(path.look).setZ(Z.mahal + 1), 4.4];
     if (t < 19.3) return null;
-    if (t < 21.6) return [f.set(0, 2.8, -78.4), 6.2];
+    if (t < 21.6) return [f.set(0, 2.8, Z.roof - .4), 6.2];
     return null;
   }
 }

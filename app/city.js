@@ -2,6 +2,7 @@
 import * as T from './vendor/three.js';
 import { material, light } from './gl.js';
 import { sky } from './day.js';
+import { Z } from './shots.js';
 
 const val = value => ({ value });
 const lin = hex => new T.Color(hex);
@@ -23,6 +24,7 @@ uniform float uGrow;
 out vec3 vWorld, vN;
 out vec4 vData;
 out float vGlow, vSeed;
+out vec3 vPane;
 float pop(float x) { x = clamp(x, 0., 1.); return 1. + 2.2 * pow(x - 1., 3.) + 1.2 * pow(x - 1., 2.); }
 void main() {
   mat4 m = modelMatrix;
@@ -44,7 +46,7 @@ void main() {
 #endif
   vWorld = w.xyz;
   vN = normalize(mat3(m) * normal);
-  vData = data; vGlow = more.x; vSeed = fract(dot(m[3].xz, vec2(.37, .73)));
+  vData = data; vGlow = more.x; vPane = more.yzw; vSeed = fract(dot(m[3].xz, vec2(.37, .73)));
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
@@ -52,6 +54,7 @@ const PLASTER_FRAG = /* glsl */`
 in vec3 vWorld, vN;
 in vec4 vData;
 in float vGlow, vSeed;
+in vec3 vPane;
 uniform float uLamp, uWarm;
 uniform vec3 uTint;
 void main() {
@@ -76,13 +79,20 @@ void main() {
   // evening: lamp light collects under eaves and in corners
   col += base * vec3(1., .50, .20) * uLamp * uWarm * (.10 + .55 * (1. - ao) * ao) * smoothstep(3.4, .0, w.y);
   if (glass > .5) {
-    vec2 id = floor(vec2(w.x + w.z, w.y) * 1.25 + vSeed * 37.);
-    float on = step(hash(id), .74), warm = hash(id + 9.);
-    vec3 lampCol = mix(vec3(1., .46, .13), vec3(1., .62, .26), warm) * 1.7;
-    vec3 day = vec3(.10, .045, .05) * (uSunCol * nl * sh * .6 + skyAt(N) * ao) + skyAt(reflect(-V, N)) * .05;
-    col = mix(day, lampCol, uLamp * on * (.8 + .2 * sin(uTime * 1.7 + warm * 40.)));
+    // a room behind every window: one after the other lights up, some behind curtains, all behind a wooden cross
+    vec2 q = vPane.xy;
+    float id = fract(vPane.z * 7.13 + vSeed * 3.7), on = smoothstep(-.03, .03, uLamp * .82 - id), warm = fract(id * 17.3);
+    float glow_ = exp(-dot((q - vec2(.5, .42)) * vec2(1.5, 1.25), (q - vec2(.5, .42)) * vec2(1.5, 1.25)) * 2.2);
+    vec3 lampCol = mix(vec3(.62, .13, .016), mix(vec3(1.25, .50, .10), vec3(1.30, .66, .20), warm), glow_);
+    float px = max(fwidth(q.x), 1e-4), py = max(fwidth(q.y), 1e-4);
+    float cross_ = max(1. - smoothstep(.022, .022 + px * 1.5, abs(q.x - .5)), 1. - smoothstep(.018, .018 + py * 1.5, abs(q.y - .56))) * step(max(px, py), .2);
+    float drape = step(.55, warm) * smoothstep(.02, -.02, abs(q.x - .5) * -1. + .30 + .07 * sin(q.y * 5.));
+    lampCol *= (1. - drape * .55 * (.8 + .2 * sin(q.x * 60.))) * (1. - cross_ * .82);
+    vec3 day = vec3(.085, .042, .045) * (1. - cross_ * .5) * (uSunCol * nl * sh * .6 + skyAt(N) * ao) + skyAt(reflect(-V, N)) * .055 * (1. - cross_);
+    col = mix(day, lampCol * (.94 + .06 * sin(uTime * 1.7 + warm * 40.)), on);
   }
-  col += lamp * uLamp * mix(vec3(1., .42, .10), vec3(1., .70, .34), clamp(N.y * -.5 + .5, 0., 1.)) * (1.15 + .25 * sin(uTime * 3.1 + w.x * 5.) * sin(uTime * 2.3));
+  col = mix(col, base * .3, lamp * uLamp);
+  col += lamp * uLamp * mix(vec3(1., .27, .035), vec3(1., .50, .13), clamp(N.y * -.5 + .5, 0., 1.)) * (1.15 + .20 * sin(uTime * 3.1 + w.x * 5.) * sin(uTime * 2.3));
   col += room * base * vec3(1., .62, .34) * (.25 + uLamp * 1.6);
   outColor = vec4(finish(haze(col, distance(cameraPosition, w))), 1.);
 }`;
@@ -95,7 +105,7 @@ export const plaster = ({ uniforms = {}, ...opts } = {}) => material({
 // ---- sky -------------------------------------------------------------------------------------------------------
 export function makeSky() {
   const m = new T.Mesh(new T.PlaneGeometry(2, 2), material({
-    depthTest: false, depthWrite: false, uniforms: sky,
+    depthWrite: false, uniforms: sky,
     vertex: 'out vec3 vRay;\nvoid main() { vec4 p = inverse(projectionMatrix) * vec4(position.xy, 1., 1.); vRay = transpose(mat3(viewMatrix)) * (p.xyz / p.w); gl_Position = vec4(position.xy, 1., 1.); }',
     fragment: /* glsl */`
 in vec3 vRay;
@@ -126,7 +136,7 @@ void main() {
 }`,
   }));
   m.frustumCulled = false;
-  m.renderOrder = -10;
+  m.renderOrder = 9;             // last of the solid things: only the pixels that nothing covers
   m.castsShadow = false;
   return m;
 }
@@ -156,14 +166,14 @@ in vec3 vP;
 uniform float uDeep, uHigh;
 uniform vec3 uLow, uMid;
 void main() {
-  vec3 far = mix(uFogCol, uMid, .35), near = uGroundCol * .55 + uSkyCol * .28, c = mix(far, near, uDeep);
+  vec3 far = mix(uFogCol, uMid, .45), near = (uGroundCol * .34 + uSkyCol * .30) * vec3(.82, .98, .86), c = mix(far, near, uDeep);
   c = mix(uFogCol, c, smoothstep(-1.5, uHigh, vP.y) * .8 + .1);
   outColor = vec4(finish(c * (1. + (noise(vP * .35) - .5) * .06)), 1.);
 }`,
     }));
     m.castsShadow = false;
     m.frustumCulled = false;
-    m.renderOrder = -9;
+    m.renderOrder = 4 + g.children.length;
     g.add(m);
   }
   return g;
@@ -173,34 +183,40 @@ void main() {
 export function makeGround() {
   const m = new T.Mesh(new T.PlaneGeometry(160, 230, 1, 1).rotateX(-Math.PI / 2), material({
     vertex: 'out vec3 vWorld;\nvoid main() { vec4 w = modelMatrix * vec4(position, 1.); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    defines: { SQ: Z.square.toFixed(1), HOME: Z.home.toFixed(1), MAHAL: Z.mahal.toFixed(1), SHORE: (Z.lake + .3).toFixed(1) },
     fragment: /* glsl */`
 in vec3 vWorld;
 float inside(vec2 p, vec2 c, vec2 b) { vec2 d = abs(p - c) - b; float e = max(d.x, d.y), s = max(fwidth(e), .004); return 1. - smoothstep(-s, s, e); }
 float band(float x, float a, float w) { float s = max(fwidth(x), .003); return smoothstep(w + s, w - s, abs(x - a)); }
 void main() {
-  if (vWorld.z < -97.2) discard;
+  if (vWorld.z < SHORE) discard;
   vec2 p = vWorld.xz;
   float dist = distance(cameraPosition, vWorld), fine = 1. - smoothstep(9., 26., dist);
   float n1 = noise(vec3(p * .55, 1.)), n2 = noise(vec3(p * 3.1, 5.)), n3 = noise(vec3(p * 17., 9.));
-  vec3 base = mix(vec3(.56, .34, .25), vec3(.66, .44, .33), n1) * (.93 + .10 * n2 + .06 * n3 * fine);
-  float r = length(p - vec2(0., -18.)), rs = max(fwidth(r), .004);
-  float road = inside(p, vec2(0., -6.4), vec2(1.02, 7.6)), sq = 1. - smoothstep(5.6 - rs, 5.6 + rs, r), plaza = inside(p, vec2(0., -46.2), vec2(7.2, 3.9));
-  float steps_ = inside(p, vec2(0., -95.4), vec2(30., 1.9));
+  vec3 base = mix(vec3(.46, .285, .17), vec3(.55, .365, .225), n1) * (.93 + .10 * n2 + .06 * n3 * fine);
+  float r = length(p - vec2(0., SQ)), rs = max(fwidth(r), .004);
+  float road = inside(p, vec2(0., SQ * .5), vec2(1.02, -SQ * .5 - 3.)), sq = 1. - smoothstep(5.6 - rs, 5.6 + rs, r), plaza = inside(p, vec2(0., MAHAL + 4.4), vec2(8.4, 5.2));
+  float steps_ = inside(p, vec2(0., SHORE + 1.8), vec2(30., 1.9));
   float paved = max(max(road, sq), max(plaza, steps_));
   if (paved > .01) {
     vec2 q = p * 2.3; q.x += step(1., mod(q.y, 2.)) * .5;
     vec2 id = floor(q), f = abs(fract(q) - .5);
     float joint = smoothstep(.465, .495, max(f.x, f.y)) * fine;
-    vec3 slab = mix(vec3(.46, .30, .25), vec3(.60, .42, .35), hash(id)) * (.94 + .12 * n2);
+    vec3 slab = mix(vec3(.40, .245, .195), vec3(.52, .345, .28), hash(id)) * (.94 + .12 * n2);
     slab *= 1. - joint * .38;
     // cream inlay: kerbs of the road, rings of the round square
     float inlay = band(abs(p.x), .95, .022) * road + (band(r, 5.42, .035) + band(r, 3.4, .02) + band(r, 1.5, .02)) * sq;
-    float a = atan(p.y + 18., p.x), star = band(r, 2.45 + .62 * cos(a * 12.), .022) * step(1.6, r) * step(r, 3.3);
-    slab = mix(slab, vec3(.86, .74, .62), clamp(inlay + star * sq, 0., 1.) * .8);
+    // two rows of petals, like a rangoli drawn with chalk
+    float a = atan(p.y - SQ, p.x), petal = 0.;
+    for (float i = 0.; i < 2.; i++) {
+      float b = a * 8. + i * 1.5708, c = abs(cos(b)), rad = 1.62 + 1.42 * sqrt(c) + i * .30, steep = .71 * 8. * abs(sin(b)) / sqrt(c + .02) / r;
+      petal = max(petal, band((r - rad) / sqrt(1. + steep * steep), 0., .018) * step(1.62, r));
+    }
+    slab = mix(slab, vec3(.86, .74, .62), clamp(inlay + petal * sq, 0., 1.) * .8);
     base = mix(base, slab, paved);
   }
-  float green = 1. - smoothstep(6.4, 8.4, length((p - vec2(0., -34.)) * vec2(.72, 1.)) + n1 * 1.8 + n2 * .5);
-  base = mix(base, mix(vec3(.20, .30, .075), vec3(.33, .42, .12), n2 * .6 + n3 * .4), green);
+  float green = 1. - smoothstep(6.4, 8.4, length((p - vec2(0., HOME)) * vec2(.72, 1.)) + n1 * 1.8 + n2 * .5);
+  base = mix(base, mix(vec3(.115, .215, .040), vec3(.21, .315, .062), n2 * .6 + n3 * .4), green);
   vec3 N = normalize(vec3((n2 - .5) * .10, 1., (n3 - .5) * .10));
   float nl = max(dot(N, uSunDir), 0.), sh = sunlit(vWorld, vec3(0., 1., 0.));
   vec3 col = base * (uSunCol * nl * sh + skyAt(N) * .92);
@@ -210,6 +226,7 @@ void main() {
   m.position.z = -60;
   m.castsShadow = false;
   m.frustumCulled = false;
+  m.renderOrder = 2;
   return m;
 }
 
@@ -243,20 +260,21 @@ void main() {
   outColor = vec4(finish(haze(col, dist * .6)), mix(.92, .60, smoothstep(.55, .05, V.y)));
 }`,
   }));
-  m.position.set(0, 0, -160.5);
+  m.position.set(0, 0, Z.lake - 63);
   m.castsShadow = false;
   m.renderOrder = 1;
   return m;
 }
 
 // ---- pictures and phone screens -------------------------------------------------------------------------------------------
-const loader = new T.TextureLoader();
 export function picture(url) {
-  const t = loader.load(url);
+  const t = new T.CanvasTexture(new OffscreenCanvas(1, 1));
   t.colorSpace = T.NoColorSpace;
   t.anisotropy = 8;
-  t.generateMipmaps = true;
   t.minFilter = T.LinearMipmapLinearFilter;
+  t.flipY = false;
+  // decoded away from the main thread, so scrolling never waits for a picture
+  fetch(url).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(i => { t.dispose(); t.image = i; t.needsUpdate = true; }).catch(() => {});
   return t;
 }
 
@@ -529,8 +547,8 @@ void main() {
 
 // ---- marigold petals: thrown once, then the wind takes them --------------------------------------------------------------------------------
 export class Petals {
-  constructor(n = 140) {
-    const g = new T.InstancedBufferGeometry(), base = new T.PlaneGeometry(.075, .05, 2, 1);
+  constructor(n = 300) {
+    const g = new T.InstancedBufferGeometry(), base = new T.PlaneGeometry(.10, .066, 2, 1);
     g.index = base.index;
     g.setAttribute('position', base.attributes.position);
     const r = new Float32Array(n * 4);

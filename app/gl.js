@@ -96,6 +96,19 @@ export async function loadLines(url) {
 
 const col = hex => new T.Color(hex);
 
+// random values in a small cube of 64 x 64 x 64; the graphics chip blends between them, which is far cheaper than computing noise
+function grain(n = 64) {
+  const d = new Uint8Array(n * n * n);
+  for (let i = 0, s = 1234567; i < d.length; i++) { s = Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; d[i] = (s ^ (s >>> 13)) >>> 11; }
+  const t = new T.Data3DTexture(d, n, n, n);
+  t.format = T.RedFormat;
+  t.minFilter = t.magFilter = T.LinearFilter;
+  t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
+
 // one set of light values, shared by every material on the page
 export const light = {
   uSunDir: { value: new T.Vector3(-.5, .6, .62).normalize() },
@@ -108,6 +121,7 @@ export const light = {
   uShadowMat: { value: new T.Matrix4() },
   uShadowSoft: { value: 1.6 / 2048 },
   uTime: { value: 0 },
+  uGrain: { value: grain() },
 };
 
 export const LIGHT = /* glsl */`
@@ -116,14 +130,10 @@ uniform vec2 uFog;
 uniform highp sampler2DShadow uShadow;
 uniform mat4 uShadowMat;
 uniform float uShadowSoft, uTime;
+uniform highp sampler3D uGrain;
 
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float hash3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-float noise(vec3 p) {
-  vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
-}
+float noise(vec3 p) { vec3 i = floor(p), f = p - i; return textureLod(uGrain, (i + f * f * (3. - 2. * f) + .5) / 64., 0.).r; }
 
 // soft sun shadow: eight taps on a turned disc, each already smoothed by the hardware
 float sunlit(vec3 wp, vec3 n) {

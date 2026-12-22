@@ -17,88 +17,270 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
-<script>try{if(sessionStorage.getItem('booted')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('booted')}catch(e){}</script>
-<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=20261222">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" href="/img/icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261223">
+<script>
+// the 3D world needs WebGL 2; without it, or if you asked for less motion, the same page comes as still pictures
+(function (d) {
+  var ok = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'DecompressionStream' in window && 'OffscreenCanvas' in window;
+  try { var g = ok && document.createElement('canvas').getContext('webgl2'); ok = !!g; if (g) g.getExtension('WEBGL_lose_context').loseContext(); } catch (e) { ok = false; }
+  d.className = ok ? 'live' : 'flat';
+})(document.documentElement);
+</script>
+<script type="importmap">{"imports": {"/app/main.js": "/app/main.js?v=20261223", "/app/world.js": "/app/world.js?v=20261223", "/app/city.js": "/app/city.js?v=20261223", "/app/gl.js": "/app/gl.js?v=20261223", "/app/day.js": "/app/day.js?v=20261223", "/app/shots.js": "/app/shots.js?v=20261223", "/app/actor.js": "/app/actor.js?v=20261223", "/app/ram.js": "/app/ram.js?v=20261223", "/app/face.js": "/app/face.js?v=20261223", "/app/figure.js": "/app/figure.js?v=20261223", "/app/holder.js": "/app/holder.js?v=20261223", "/app/flat.js": "/app/flat.js?v=20261223", "/app/vendor/three.js": "/app/vendor/three.js?v=20261223", "/app/vendor/lenis.js": "/app/vendor/lenis.js?v=20261223"}}</script>
+<link rel="modulepreload" href="/app/main.js?v=20261223">
+<link rel="modulepreload" href="/app/world.js?v=20261223">
+<link rel="modulepreload" href="/app/city.js?v=20261223">
+<link rel="modulepreload" href="/app/gl.js?v=20261223">
+<link rel="modulepreload" href="/app/day.js?v=20261223">
+<link rel="modulepreload" href="/app/shots.js?v=20261223">
+<link rel="modulepreload" href="/app/actor.js?v=20261223">
+<link rel="modulepreload" href="/app/ram.js?v=20261223">
+<link rel="modulepreload" href="/app/face.js?v=20261223">
+<link rel="modulepreload" href="/app/figure.js?v=20261223">
+<link rel="modulepreload" href="/app/holder.js?v=20261223">
+<link rel="modulepreload" href="/app/vendor/three.js?v=20261223">
+<link rel="modulepreload" href="/app/vendor/lenis.js?v=20261223">
 </head>
 <body>
-<div class="boot" aria-hidden="true"><pre class="boot-log"></pre><p class="boot-pct">0%</p></div>
-<div class="cursor" aria-hidden="true"><span>View</span></div>
+<a class="skip" href="#contact">Skip to the contact form</a>
+<div class="stage" aria-hidden="true"><canvas id="world"></canvas></div>
+<div class="dawn" aria-hidden="true">
+  <svg viewBox="0 0 320 200"><circle class="dawn-sun" cx="206" cy="140" r="34"/>
+    <path class="dawn-city" d="M0 200V150h18v-12h10v12h14v-26h4v-6q0-14 14-16v-8 8q14 2 14 16v6h4v26h16v-16h12v-10h12v10h12v16h12v-40h5v-7q0-19 19-22v-9 9q19 3 19 22v7h5v40h14v-20h12v20h16v-28h4v-6q0-13 13-15v-8 8q13 2 13 15v6h4v28h16v-14h12v14h22v50z"/></svg>
+</div>
 
-<header class="top wrap">
-  <a class="mark" href="#">Ram Yadav</a>
-  <p class="hud"><span>Jaipur, IN</span><span>26.9124° N, 75.7873° E</span><span id="clock">--:--</span><span class="ok">Systems online</span></p>
+<header class="top">
+  <a class="mark-name" href="#top">Ram Yadav</a>
+  <a class="dial" href="#top" aria-label="Back to the morning">
+    <svg viewBox="0 0 120 36" aria-hidden="true"><path class="dial-arc" d="M10 30A50 24 0 0 1 110 30"/><path class="dial-done" pathLength="1" d="M10 30A50 24 0 0 1 110 30"/><g class="dial-sun" transform="translate(10 30)"><circle r="6"/><circle class="moon" cx="3" cy="-2" r="5"/></g></svg>
+    <span class="dial-time">6:20 am</span>
+  </a>
   <nav>
     <a href="#work">Work</a>
     <a href="#build">Services</a>
     <a href="#about">About</a>
     <a href="jobagent/#ask">Hiring?</a>
-    <button class="theme-btn" type="button" aria-label="Switch to dark theme" aria-pressed="false">
-      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    </button>
-    <a class="nav-cta" href="#contact">Start a project</a>
+    <a class="btn small" href="#contact" data-kind="project">Start a project</a>
   </nav>
 </header>
 
 <main>
 
-<section class="hero">
-  <canvas id="terrain" aria-hidden="true"></canvas>
-  <div class="wrap hero-in">
-    <p class="hello">Hi, I’m</p>
-    <h1>Ram</h1>
-    <p class="lede">I build automation for the dull part of a business. Today it’s <b class="rot" data-words="portals|field visits|spreadsheets|forms|workflows|maps|dashboards">portals</b>.</p>
-    <p class="sub">Python, React Native, agent workflows and API integration. Based in Jaipur.</p>
-    <p class="cta">
-      <a class="btn" href="#contact" data-kind="project">Start a project</a>
-      <a class="btn ghost" href="#work">See the work</a>
-      <a class="btn agent" href="jobagent/#ask"><i class="live" aria-hidden="true"></i>Ask my agent</a>
-    </p>
+<section id="top" class="s-top" aria-label="Hello">
+  <div class="panel hero on" data-from="-1" data-to=".34">
+    <h1 class="hero-name">Ram Yadav<small>, automation developer in Jaipur</small></h1>
+    <img class="still" src="img/day/morning.webp" width="1600" height="900" alt="Ram leaning over big letters that spell his name, with Jaipur behind him at sunrise">
+    <p class="says" data-n="-1" aria-hidden="true"><span data-line hidden><b lang="hi">राम राम सा!</b> That’s hello in Jaipur.</span><span data-line hidden>Go on, pull my cheek.</span><span data-line hidden>Hey, that tickles!</span></p>
+    <div class="hero-row">
+      <p class="lede">I build automation for the dull part of a business.</p>
+      <p class="sub">Python, React Native, agent workflows and API integration. Based in Jaipur.</p>
+      <p class="cta">
+        <a class="btn" href="#contact" data-kind="project">Start a project</a>
+        <a class="btn ghost" href="jobagent/#ask"><i class="live-dot" aria-hidden="true"></i>Ask my agent</a>
+      </p>
+    </div>
+    <a class="walk" href="#work"><span>Walk in</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
   </div>
-  <dl class="hero-stats wrap">
-    <div><dt>Lender portals filled from one Excel file</dt><dd data-count="8">8</dd></div>
-    <div><dt>Land rates searchable offline</dt><dd data-count="63775">63,775</dd></div>
-    <div><dt>Folders matched in under two weeks</dt><dd>2–3 lakh</dd></div>
-  </dl>
 </section>
 
-<div class="band" aria-hidden="true"><div class="band-track">
-  <span>Portal automation</span><span>Agent workflows</span><span>API integration</span><span>Workflow design</span>
-  <span>Dashboards</span><span>Maps &amp; GIS</span><span>Chrome extensions</span><span>Python</span>
-  <span>Portal automation</span><span>Agent workflows</span><span>API integration</span><span>Workflow design</span>
-  <span>Dashboards</span><span>Maps &amp; GIS</span><span>Chrome extensions</span><span>Python</span>
-</div></div>
-
-<section class="manifesto wrap" aria-label="How I work">
-  <p data-light>I don’t like doing the same thing twice. So I sit with the people doing it, write down the rules they follow without noticing, and teach a machine to follow them: slowly, carefully, and without guessing.</p>
+<section id="line" class="s-line" aria-label="How I work">
+  <div class="panel mid" data-from="1.42" data-to="2.42">
+    <p class="banner" data-words>If a person on your team does the same steps every day, there is usually a tool hiding in it.</p>
+  </div>
 </section>
 
-<section id="work" class="wrap">
-  <h2 class="section-title">Selected work</h2>
-  <p class="section-lede">The first two are from December 2026: one is in pilot, one is live. Names and figures in the screenshots are sample data.</p>
-  <ol class="index">
-    <li><a href="#p-visit" data-img="img/visit-card.webp" style="--c:var(--blue)"><span>Field visit app</span><em>React Native, Cloudflare</em><b>2026</b></a></li>
-    <li><a href="#p-nest" data-img="img/nest-card.webp" style="--c:var(--turq)"><span>Home inspection platform</span><em>React Native, Supabase</em><b>2026</b></a></li>
-    <li><a href="#p-runner" data-img="img/entry-queue.webp" style="--c:var(--saffron)"><span>Portal Entry Runner</span><em>Python, SQLite</em><b>2026</b></a></li>
-    <li><a href="#agents" data-img="img/agents-flow.webp" style="--c:var(--turq)"><span>Agent workflow</span><em>Agents, API integration</em><b>2026</b></a></li>
-    <li><a href="#p-land" data-img="img/dlc-lookup.webp" style="--c:var(--pink)"><span>Land rate from a map pin</span><em>Python, GIS</em><b>2026</b></a></li>
-    <li><a href="#p-fill" data-img="img/ext-popup.webp" style="--c:var(--blue)"><span>Portal auto-fill</span><em>Chrome extension</em><b>2026</b></a></li>
-    <li><a href="#p-dash" data-img="img/an-alerts.webp" style="--c:var(--marigold)"><span>Dashboard in sentences</span><em>SQLite, Chart.js</em><b>2026</b></a></li>
-    <li><a href="#p-auction" data-img="img/auctions.webp" style="--c:var(--violet)"><span>Auctions on one map</span><em>Scraping, Leaflet</em><b>2026</b></a></li>
-  </ol>
+<section id="p-visit" class="s-visit" data-land=".12">
+  <i class="mark" id="work" style="top:12%"></i>
+  <div class="panel left" data-from="2.74" data-to="5.24">
+    <article class="card">
+      <p class="when"><b>In pilot</b> since December 2026</p>
+      <h2 data-words>Field visit app</h2>
+      <p>An Android app for people who visit properties all day, and the system that brings every visit back to the office complete.</p>
+      <ol class="steps">
+        <li data-stop="3"><b>Set the pin</b><span>Right on the gate, on a map.</span></li>
+        <li data-stop="4"><b>Take the photos</b><span>The camera knows which ones are needed, and won’t take one without a fresh location fix.</span></li>
+        <li data-stop="5"><b>Send</b><span>No network? The visit waits on the phone and goes by itself later.</span></li>
+      </ol>
+      <p class="row"><button class="more" type="button" data-open="d-visit">How it works</button><span class="tech">React Native, Cloudflare</span></p>
+    </article>
+    <img class="still" src="img/day/visit.webp" width="1600" height="900" loading="lazy" alt="A small Ram on a scooter in front of a house, with a map pin, photos and a phone running the app">
+  </div>
 </section>
 
-<!-- ============ FIELD VISIT APP ============ -->
-<article class="project wrap reveal" id="p-visit" style="--c:var(--blue)">
+<section id="p-nest" class="s-nest" data-land=".07">
+  <div class="panel left" data-from="5.66" data-to="11.36">
+    <article class="card">
+      <p class="when"><b>Live</b> since December 2026</p>
+      <h2 data-words>Home inspection platform</h2>
+      <p>Home visits for the IGBC NEST green home certificate: an app for the visitor, a web portal for everyone else.</p>
+      <ol class="walkthrough" aria-label="The stops of one home visit">
+      <li data-stop="6"><b>Outside</b><span>Front of the house, water meter, window shades.</span></li>
+      <li data-stop="7"><b>People</b><span>Who lives here, and the project details.</span></li>
+      <li data-stop="8"><b>Each floor</b><span>Taps, showers, lights, fans, the fridge, the windows. One floor at a time.</span></li>
+      <li data-stop="9"><b>Roof</b><span>Then up the stairs, for whatever is on the roof.</span></li>
+      <li data-stop="10"><b>Papers</b><span>The papers asked for at the start get their photos.</span></li>
+      <li data-stop="11"><b>Finish</b><span>What is still missing is on one list, before you leave the house.</span></li>
+      </ol>
+      <p class="row"><button class="more" type="button" data-open="d-nest">How it works</button><span class="tech">React Native, Supabase</span></p>
+    </article>
+    <img class="still" src="img/day/home.webp" width="1600" height="900" loading="lazy" alt="A house with its front open like a doll’s house, green ticks on the things that were checked">
+  </div>
+</section>
+
+<section id="tools" class="s-tools" data-land=".06">
+  <i class="mark" id="p-runner" style="top:18.00%"></i>
+  <i class="mark" id="agents" style="top:32.15%"></i>
+  <i class="mark" id="p-land" style="top:46.30%"></i>
+  <i class="mark" id="p-fill" style="top:60.45%"></i>
+  <i class="mark" id="p-dash" style="top:74.60%"></i>
+  <i class="mark" id="p-auction" style="top:88.75%"></i>
+  <div class="panel left" data-from="11.72" data-to="12.44">
+    <article class="card">
+      <h2 data-words>Six more tools</h2>
+      <p>One behind each window. Names and figures on the screens are sample data.</p>
+      <p>There are four smaller ones too: bulk upload, a signing queue, invoices and map images.</p>
+      <p class="row"><button class="more" type="button" data-open="d-small">See the small ones</button></p>
+    </article>
+    <img class="still" src="img/day/tools.webp" width="1600" height="900" loading="lazy" alt="Hawa Mahal with painted shutters">
+  </div>
+  <div class="panel left" data-from="12.58" data-to="13.44"><article class="card small" data-at="p-runner">
+    <h3 data-words>Portal Entry Runner</h3>
+    <p>One spreadsheet in. Hundreds of cases walked through a web portal’s whole workflow.</p>
+    <p class="fact"><b>9 minutes</b> for a full case, unattended</p>
+    <p class="row"><button class="more" type="button" data-open="d-runner">How it works</button><span class="tech">Python, SQLite</span></p>
+  </article></div>
+  <div class="panel right" data-from="13.58" data-to="14.44"><article class="card small" data-at="agents">
+    <h3 data-words>Agent workflows that don’t guess</h3>
+    <p>How I run agents on big jobs: one written brief, parallel packets, self-checks, and a person signing off.</p>
+    <p class="fact"><b>Every blank</b> comes with its reason</p>
+    <p class="row"><button class="more" type="button" data-open="d-agents">How it works</button><span class="tech">Agents, API integration</span></p>
+  </article></div>
+  <div class="panel left" data-from="14.58" data-to="15.44"><article class="card small" data-at="p-land">
+    <h3 data-words>Land rate from a map pin</h3>
+    <p>Rajasthan’s government land rates, searchable offline and answered from a coordinate.</p>
+    <p class="fact"><b>63,775</b> current rates in 41 districts</p>
+    <p class="row"><button class="more" type="button" data-open="d-land">How it works</button><span class="tech">Python, GIS</span></p>
+  </article></div>
+  <div class="panel right" data-from="15.58" data-to="16.44"><article class="card small" data-at="p-fill">
+    <h3 data-words>Portal auto-fill</h3>
+    <p>A Chrome extension that types a finished Excel file into eight different lender portals.</p>
+    <p class="fact"><b>60 to 380</b> fields a case</p>
+    <p class="row"><button class="more" type="button" data-open="d-fill">How it works</button><span class="tech">Chrome extension</span></p>
+  </article></div>
+  <div class="panel left" data-from="16.58" data-to="17.44"><article class="card small" data-at="p-dash">
+    <h3 data-words>A dashboard that talks in sentences</h3>
+    <p>Three years of monthly exports turned into something the owner reads every morning.</p>
+    <p class="fact"><b>36,308</b> records</p>
+    <p class="row"><button class="more" type="button" data-open="d-dash">How it works</button><span class="tech">SQLite, Chart.js</span></p>
+  </article></div>
+  <div class="panel right" data-from="17.58" data-to="18.44"><article class="card small" data-at="p-auction">
+    <h3 data-words>Every bank auction in the state, on one map</h3>
+    <p>Three auction sites scraped each morning, scored against the district median.</p>
+    <p class="fact"><b>1,266</b> properties across 47 districts</p>
+    <p class="row"><button class="more" type="button" data-open="d-auction">How it works</button><span class="tech">Scraping, Leaflet</span></p>
+  </article></div>
+</section>
+
+<section id="build" class="s-build" data-land=".3">
+  <div class="kites" aria-hidden="true"><span class="kite-tag">Mobile and web apps</span><span class="kite-tag">Portal and form automation</span><span class="kite-tag">Agent workflows</span><span class="kite-tag">API integration</span><span class="kite-tag">Data extraction</span><span class="kite-tag">Dashboards</span><span class="kite-tag">Maps and GIS</span></div>
+  <div class="panel left" data-from="18.62" data-to="19.36">
+    <article class="card">
+      <h2 data-words>What I can build for you</h2>
+      <ul class="jobs">
+      <li><button type="button">Mobile and web apps</button><p>An Android app for the team in the field, a portal for the office, and one database behind both.</p></li>
+      <li><button type="button">Portal and form automation</button><p>Anything your team types from one system into another.</p></li>
+      <li><button type="button">Agent workflows</button><p>Multi-step jobs split across agents with clear rules, self-checks and a human sign-off.</p></li>
+      <li><button type="button">API integration</button><p>Your tools talking to each other, so data moves without copy-paste.</p></li>
+      <li><button type="button">Data extraction</button><p>The numbers inside PDFs, scans and old spreadsheets, in one clean sheet.</p></li>
+      <li><button type="button">Dashboards</button><p>Exports nobody opens, turned into a page people check every morning.</p></li>
+      <li><button type="button">Maps and GIS</button><p>Coordinates in; land data, boundaries and map images out.</p></li>
+      </ul>
+    </article>
+    <img class="still" src="img/day/kites.webp" width="1600" height="900" loading="lazy" alt="Kites over the city in the late afternoon">
+  </div>
+</section>
+
+<section id="about" class="s-about" data-land=".3">
+  <div class="panel right" data-from="19.62" data-to="20.36">
+    <article class="card">
+      <img class="face" src="img/ram.webp" alt="Ram Yadav" width="720" height="720" loading="lazy">
+      <h2 data-words>Hi, I’m Ram.</h2>
+      <p>I’m <span class="age">22</span> and I live in Jaipur. I studied maths and physics, and my first job was data entry.</p>
+      <p>That’s where I got hooked on one question: why is a person doing this by hand, every single day? I’ve been answering it ever since.</p>
+    </article>
+    <img class="still" src="img/day/roof.webp" width="1600" height="900" loading="lazy" alt="Ram flying a kite from a rooftop">
+  </div>
+</section>
+
+<section id="path" class="s-path" data-land=".3">
+  <div class="panel right" data-from="20.64" data-to="21.34">
+    <article class="card">
+      <h2 data-words>How I got here</h2>
+      <ol class="years">
+        <li><b>2024</b><h3>Six months of folder sorting, done in two weeks</h3><p>My first job: 2–3 lakh folders to match against a spreadsheet by hand. I wrote a script that matched the messy names instead.</p></li>
+        <li><b>2025</b><h3>New field, first month</h3><p>Moved into GIS without ever having used GIS software. Learned it in a month, then automated about 70% of the production pipeline.</p></li>
+        <li><b>2026</b><h3>Portals, agents and apps</h3><p>The tools a team uses every day. I have a B.Sc.-B.Ed. in Maths and Physics and am doing a BCA alongside work; the rest I learned by building.</p></li>
+      </ol>
+    </article>
+    <img class="still" src="img/day/sunset.webp" width="1600" height="900" loading="lazy" alt="Sunset over the city">
+  </div>
+</section>
+
+<section id="contact" class="s-contact">
+  <div class="ask">
+    <div class="ask-text">
+      <h2>Have a task your team repeats every day?</h2>
+      <p>Tell me how it’s done today. I’ll tell you what can be automated and what it would take.</p>
+      <p class="links">
+        <a href="mailto:shriyadav1500@gmail.com?subject=Automation%20project">shriyadav1500@gmail.com</a>
+        <a href="https://www.linkedin.com/in/yadav00ram">LinkedIn</a>
+        <a href="https://github.com/r4myd">GitHub</a>
+      </p>
+    </div>
+    <div class="board">
+      <canvas class="holder" aria-hidden="true"></canvas>
+      <form class="contact-form" novalidate>
+    <div class="kind" role="radiogroup" aria-label="What is this about?">
+      <label><input type="radio" name="kind" value="project" checked> A project</label>
+      <label><input type="radio" name="kind" value="hire"> Hiring</label>
+    </div>
+    <div class="grid">
+      <label>Name<input name="name" autocomplete="name" maxlength="80" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+      <label class="for-hire">Company<input name="company" autocomplete="organization" maxlength="100"></label>
+      <label class="for-hire">Role<input name="role" maxlength="100"></label>
+      <label class="for-hire wide"><span>Job post link <small>(optional)</small></span><input name="link" type="url" maxlength="300" placeholder="https://"></label>
+      <label class="wide"><span class="for-project">What should be automated?</span><span class="for-hire">Anything I should know</span>
+        <textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <div class="fit-row">
+      <button class="btn" type="submit">Send</button>
+      <p class="form-note" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+    </div>
+  </div>
+  <footer class="foot">
+    <a class="again" href="#top">Start the day again</a>
+    <p>© 2026 Ram Yadav</p>
+    <nav class="foot-links">
+      <a class="resume-btn" href="resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
+      <a href="jobagent/#ask">Hiring?</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+  </footer>
+</section>
+
+</main>
+
+<dialog class="sheet" id="d-visit" aria-label="Field visit app">
+<button class="sheet-close" type="button">Close</button>
+<article>
   <header class="p-head">
-    <h3>Field visit app</h3>
+    <h2>Field visit app</h2>
     <p class="p-sub">An Android app for people who visit properties all day, and the system that brings every visit back to the office complete.</p>
   </header>
   <div class="p-grid">
@@ -118,16 +300,17 @@
     </dl>
   </div>
   <div class="shots three phones">
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/visit-pin.webp" alt="Map screen in Hindi with a red pin on the property and its coordinates" width="540" height="1137" loading="lazy"></button><figcaption>The site pin, moved onto the gate.</figcaption></figure>
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/visit-camera.webp" alt="Camera screen with a row of photo names to take, front elevation first" width="540" height="1137" loading="lazy"></button><figcaption>The camera knows which photos are needed.</figcaption></figure>
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/visit-send.webp" alt="Last screen with a green tick: three photos, site pin set, ready to send" width="540" height="1137" loading="lazy"></button><figcaption>Nothing missing, so it can go.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/visit-pin.webp" alt="Map screen in Hindi with a red pin on the property and its coordinates" width="540" height="1137" loading="lazy"></button><figcaption>The site pin, moved onto the gate.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/visit-camera.webp" alt="Camera screen with a row of photo names to take, front elevation first" width="540" height="1137" loading="lazy"></button><figcaption>The camera knows which photos are needed.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/visit-send.webp" alt="Last screen with a green tick: three photos, site pin set, ready to send" width="540" height="1137" loading="lazy"></button><figcaption>Nothing missing, so it can go.</figcaption></figure>
   </div>
 </article>
-
-<!-- ============ HOME INSPECTION ============ -->
-<article class="project wrap reveal" id="p-nest" style="--c:var(--turq)">
+</dialog>
+<dialog class="sheet" id="d-nest" aria-label="Home inspection platform">
+<button class="sheet-close" type="button">Close</button>
+<article>
   <header class="p-head">
-    <h3>Home inspection platform</h3>
+    <h2>Home inspection platform</h2>
     <p class="p-sub">Home visits for the IGBC NEST green home certificate: an app for the visitor, a web portal for everyone else.</p>
   </header>
 
@@ -153,16 +336,17 @@
     </dl>
   </div>
   <div class="shots three phones">
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/nest-plan.webp" alt="The day’s homes in Hindi, numbered in the order to visit them" width="540" height="1137" loading="lazy"></button><figcaption>The day’s homes, in the order to visit them.</figcaption></figure>
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/nest-camera.webp" alt="Camera on a shower head, with GPS accuracy and the items left on this floor" width="540" height="1137" loading="lazy"></button><figcaption>Each photo is tied to an item, a floor and a place.</figcaption></figure>
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/nest-list.webp" alt="Checklist of the whole house with finished items ticked in green" width="540" height="1137" loading="lazy"></button><figcaption>The whole house on one list. Green is done.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/nest-plan.webp" alt="The day’s homes in Hindi, numbered in the order to visit them" width="540" height="1137" loading="lazy"></button><figcaption>The day’s homes, in the order to visit them.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/nest-camera.webp" alt="Camera on a shower head, with GPS accuracy and the items left on this floor" width="540" height="1137" loading="lazy"></button><figcaption>Each photo is tied to an item, a floor and a place.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/nest-list.webp" alt="Checklist of the whole house with finished items ticked in green" width="540" height="1137" loading="lazy"></button><figcaption>The whole house on one list. Green is done.</figcaption></figure>
   </div>
 </article>
-
-<!-- ============ PORTAL RUNNER ============ -->
-<article class="project wrap reveal" id="p-runner" style="--c:var(--saffron)">
+</dialog>
+<dialog class="sheet" id="d-runner" aria-label="Portal Entry Runner">
+<button class="sheet-close" type="button">Close</button>
+<article>
   <header class="p-head">
-    <h3>Portal Entry Runner</h3>
+    <h2>Portal Entry Runner</h2>
     <p class="p-sub">One spreadsheet in. Hundreds of cases walked through a web portal’s whole workflow.</p>
   </header>
 
@@ -187,14 +371,15 @@
       <div><dt>Safety</dt><dd>Paced 6–12 s between requests, retries with back-off, stops itself after 3 failures in a row</dd></div>
     </dl>
   </div>
-  <figure class="shot tilt"><button class="zoom" type="button"><img src="img/entry-queue.webp" alt="Entry queue with progress by state and a list of cases" width="1440" height="900" loading="lazy"></button>
+  <figure class="shot"><button class="zoom" type="button"><img src="img/entry-queue.webp" alt="Entry queue with progress by state and a list of cases" width="1440" height="900" loading="lazy"></button>
     <figcaption>The control panel: progress by state, filters, and each case’s last step.</figcaption></figure>
 </article>
-
-<!-- ============ AGENTS ============ -->
-<article class="project wrap reveal" style="--c:var(--turq)" id="agents">
+</dialog>
+<dialog class="sheet" id="d-agents" aria-label="Agent workflows that don’t guess">
+<button class="sheet-close" type="button">Close</button>
+<article>
   <header class="p-head">
-    <h3>Agent workflows that don’t guess</h3>
+    <h2>Agent workflows that don’t guess</h2>
     <p class="p-sub">How I run agents on big jobs: one written brief, parallel packets, self-checks, and a person signing off.</p>
   </header>
 
@@ -231,11 +416,12 @@
     </dl>
   </div>
 </article>
-
-<!-- ============ LAND RATE ============ -->
-<article class="project wrap reveal" id="p-land" style="--c:var(--pink)">
+</dialog>
+<dialog class="sheet" id="d-land" aria-label="Land rate from a map pin">
+<button class="sheet-close" type="button">Close</button>
+<article>
   <header class="p-head">
-    <h3>Land rate from a map pin</h3>
+    <h2>Land rate from a map pin</h2>
     <p class="p-sub">Rajasthan’s government land rates, searchable offline and answered from a coordinate.</p>
   </header>
   <div class="p-grid">
@@ -250,15 +436,16 @@
     </dl>
   </div>
   <div class="shots two">
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/dlc-lookup.webp" alt="Rate lookup result for a coordinate in Jaipur" width="1199" height="900" loading="lazy"></button><figcaption>A pin near Albert Hall, Jaipur, and the rate it falls under.</figcaption></figure>
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/zdp.webp" alt="Zonal development plan map image with a red pin" width="1600" height="900" loading="lazy"></button><figcaption>The plan map it draws for the same point, fully offline.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/dlc-lookup.webp" alt="Rate lookup result for a coordinate in Jaipur" width="1199" height="900" loading="lazy"></button><figcaption>A pin near Albert Hall, Jaipur, and the rate it falls under.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/zdp.webp" alt="Zonal development plan map image with a red pin" width="1600" height="900" loading="lazy"></button><figcaption>The plan map it draws for the same point, fully offline.</figcaption></figure>
   </div>
 </article>
-
-<!-- ============ AUTO-FILL ============ -->
-<article class="project wrap reveal" id="p-fill" style="--c:var(--blue)">
+</dialog>
+<dialog class="sheet" id="d-fill" aria-label="Portal auto-fill">
+<button class="sheet-close" type="button">Close</button>
+<article>
   <header class="p-head">
-    <h3>Portal auto-fill</h3>
+    <h2>Portal auto-fill</h2>
     <p class="p-sub">A Chrome extension that types a finished Excel file into eight different lender portals.</p>
   </header>
   <div class="p-grid">
@@ -272,15 +459,16 @@
     </dl>
   </div>
   <div class="shots two narrow">
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/ext-popup.webp" alt="Extension popup with one tile per portal" width="900" height="1058" loading="lazy"></button><figcaption>One extension, one tile per portal.</figcaption></figure>
-    <figure class="shot tilt"><button class="zoom" type="button"><img src="img/icici-filler.webp" alt="Section-by-section fill panel on a portal" width="987" height="537" loading="lazy"></button><figcaption>Section by section, with a count of the fields it will fill.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/ext-popup.webp" alt="Extension popup with one tile per portal" width="900" height="1058" loading="lazy"></button><figcaption>One extension, one tile per portal.</figcaption></figure>
+    <figure class="shot"><button class="zoom" type="button"><img src="img/icici-filler.webp" alt="Section-by-section fill panel on a portal" width="987" height="537" loading="lazy"></button><figcaption>Section by section, with a count of the fields it will fill.</figcaption></figure>
   </div>
 </article>
-
-<!-- ============ ANALYTICS ============ -->
-<article class="project wrap reveal" id="p-dash" style="--c:var(--marigold)">
+</dialog>
+<dialog class="sheet" id="d-dash" aria-label="A dashboard that talks in sentences">
+<button class="sheet-close" type="button">Close</button>
+<article>
   <header class="p-head">
-    <h3>A dashboard that talks in sentences</h3>
+    <h2>A dashboard that talks in sentences</h2>
     <p class="p-sub">Three years of monthly exports turned into something the owner reads every morning.</p>
   </header>
   <div class="p-grid">
@@ -299,11 +487,12 @@
     <figure class="shot"><button class="zoom" type="button"><img src="img/an-heat.webp" alt="Heatmaps by day and branch" width="1132" height="873" loading="lazy"></button><figcaption>Heatmaps by day and branch.</figcaption></figure>
   </div>
 </article>
-
-<!-- ============ AUCTIONS ============ -->
-<article class="project wrap reveal" id="p-auction" style="--c:var(--violet)">
+</dialog>
+<dialog class="sheet" id="d-auction" aria-label="Every bank auction in the state, on one map">
+<button class="sheet-close" type="button">Close</button>
+<article>
   <header class="p-head">
-    <h3>Every bank auction in the state, on one map</h3>
+    <h2>Every bank auction in the state, on one map</h2>
     <p class="p-sub">Three auction sites scraped each morning, scored against the district median.</p>
   </header>
   <div class="p-grid">
@@ -315,125 +504,29 @@
       <div><dt>Last run</dt><dd>1,266 properties across 47 districts</dd></div>
     </dl>
   </div>
-  <figure class="shot tilt"><button class="zoom" type="button"><img src="img/auctions.webp" alt="Auction list beside a map of Rajasthan" width="1199" height="900" loading="lazy"></button><figcaption>List and map side by side.</figcaption></figure>
+  <figure class="shot"><button class="zoom" type="button"><img src="img/auctions.webp" alt="Auction list beside a map of Rajasthan" width="1199" height="900" loading="lazy"></button><figcaption>List and map side by side.</figcaption></figure>
 </article>
-
-<!-- ============ SMALLER ============ -->
-<section class="wrap more reveal">
-  <h2 class="section-title">Smaller builds</h2>
+</dialog>
+<dialog class="sheet" id="d-small" aria-label="Smaller builds">
+<button class="sheet-close" type="button">Close</button>
+<article>
+  <header class="p-head"><h2>Smaller builds</h2></header>
   <div class="tools">
     <article><h3>Portal bulk upload</h3><p>Fills a portal’s bulk-upload sheet with validated values, checks for duplicates, uploads it, then confirms every row actually arrived.</p><p class="stack">Python, requests, openpyxl</p></article>
     <article><h3>Digital signing queue</h3><p>Signs PDFs with a USB signature token from a queue with approval. It checks the token’s certificate before sending the PIN, so a wrong token can never get locked.</p><p class="stack">Python, pyHanko, PKCS#11</p></article>
     <article><h3>Invoice automation</h3><p>Watches case folders, works out each fee from its slab, fills the invoice and keeps the register in step. Built so that one case can only ever produce one invoice.</p><p class="stack">Python, openpyxl</p></article>
     <article><h3>Map image makers</h3><p>Coordinate in, ready-to-use map out: a plan-map crop or a satellite view with the same pin, legend and scale bar.</p><p class="stack">Python, Pillow, KML</p></article>
   </div>
-</section>
-
-<!-- ============ CONSOLE ============ -->
-<section class="wrap console-sec reveal">
-  <h2 class="section-title">Try the console</h2>
-  <p class="section-lede">Type a command and press Enter. Start with <code>help</code>.</p>
-  <div class="console">
-    <div class="c-bar"><i></i><i></i><i></i><span>ram@jaipur: ~/automation</span></div>
-    <pre class="c-out" aria-live="polite"></pre>
-    <form class="c-in"><label for="cmd">&gt;</label><input id="cmd" autocomplete="off" spellcheck="false" placeholder="help"></form>
-  </div>
-</section>
-
-<!-- ============ SERVICES ============ -->
-<section class="wrap build reveal" id="build">
-  <h2 class="section-title">What I can build for you</h2>
-  <p class="section-lede">If a person on your team does the same steps every day, there is usually a tool hiding in it.</p>
-  <div class="build-grid">
-  <div class="cube-wrap" aria-hidden="true"><div class="cube">
-    <b style="--f:0">Portals</b><b style="--f:1">Agents</b><b style="--f:2">APIs</b>
-    <b style="--f:3">Data</b><b style="--f:4">Dashboards</b><b style="--f:5">Maps</b>
-  </div></div>
-  <ul class="services">
-    <li class="wide"><h3>Mobile and web apps</h3><p>An Android app for the team in the field, a portal for the office, and one database behind both. The app keeps working without a network.</p></li>
-    <li><h3>Portal and form automation</h3><p>Anything your team types from one system into another.</p></li>
-    <li><h3>Agent workflows</h3><p>Multi-step jobs split across agents with clear rules, self-checks and a human sign-off.</p></li>
-    <li><h3>API integration</h3><p>Your tools talking to each other, so data moves without copy-paste.</p></li>
-    <li><h3>Data extraction</h3><p>The numbers inside PDFs, scans and old spreadsheets, in one clean sheet.</p></li>
-    <li><h3>Dashboards</h3><p>Exports nobody opens, turned into a page people check every morning.</p></li>
-    <li><h3>Maps and GIS</h3><p>Coordinates in; land data, boundaries and map images out.</p></li>
-  </ul>
-  </div>
-</section>
-
-<!-- ============ ABOUT ============ -->
-<section class="wrap about reveal" id="about">
-  <figure class="portrait">
-    <div class="frame"><img src="img/ram.webp" alt="Ram Yadav" width="720" height="720" loading="lazy"></div>
-    <figcaption><span class="dot"></span>Jaipur, Rajasthan</figcaption>
-  </figure>
-  <div class="about-copy">
-    <h2 class="section-title">Hi, I’m Ram.</h2>
-    <p>I’m <span class="age">22</span> and I live in Jaipur. I studied maths and physics, and my first job was data entry.</p>
-    <p>That’s where I got hooked on one question: why is a person doing this by hand, every single day? I’ve been answering it ever since, first with scripts, then with portal runners, map tools and agent workflows, and now with mobile apps.</p>
-  </div>
-</section>
-
-<!-- ============ PATH ============ -->
-<section class="wrap path reveal" id="path">
-  <h2 class="section-title">How I got here</h2>
-  <ol class="timeline">
-    <li><p class="when">2024</p><h3>Six months of folder sorting, done in two weeks</h3><p>My first job was data entry. Handed 2–3 lakh folders to match against a spreadsheet by hand, I wrote a script that matched the messy names instead and finished in under two weeks.</p></li>
-    <li><p class="when">2025</p><h3>New field, first month</h3><p>Moved into GIS with no prior GIS software experience. Learned it in the first month, then automated about 70% of the production pipeline and trained new team members on it.</p></li>
-    <li><p class="when">2026</p><h3>Portals, agents and apps</h3><p>Now I build portal runners, agent workflows, Android and web apps, and the tools a team uses every day. My degree is a B.Sc.-B.Ed. in Mathematics and Physics, and I’m doing a BCA alongside work; the rest I learned by building.</p></li>
-  </ol>
-</section>
-
-<section class="wrap contact reveal" id="contact">
-  <h2>Have a task your team repeats every day?</h2>
-  <p>Tell me how it’s done today. I’ll tell you what can be automated and what it would take.</p>
-  <form class="contact-form" novalidate>
-    <div class="kind" role="radiogroup" aria-label="What is this about?">
-      <label><input type="radio" name="kind" value="project" checked> A project</label>
-      <label><input type="radio" name="kind" value="hire"> Hiring</label>
-    </div>
-    <div class="grid">
-      <label>Name<input name="name" autocomplete="name" maxlength="80" required></label>
-      <label>Email<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
-      <label class="for-hire">Company<input name="company" autocomplete="organization" maxlength="100"></label>
-      <label class="for-hire">Role<input name="role" maxlength="100"></label>
-      <label class="for-hire wide"><span>Job post link <small>(optional)</small></span><input name="link" type="url" maxlength="300" placeholder="https://"></label>
-      <label class="wide"><span class="for-project">What should be automated?</span><span class="for-hire">Anything I should know</span>
-        <textarea name="message" rows="4" maxlength="3000" required></textarea></label>
-      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-    </div>
-    <div class="fit-row">
-      <button class="btn" type="submit">Send</button>
-      <p class="form-note" role="status" aria-live="polite"></p>
-    </div>
-  </form>
-  <p class="cta">
-    <a class="btn ghost" href="mailto:shriyadav1500@gmail.com?subject=Automation%20project">shriyadav1500@gmail.com</a>
-    <a class="btn ghost" href="https://www.linkedin.com/in/yadav00ram">LinkedIn</a>
-    <a class="btn ghost" href="https://github.com/r4myd">GitHub</a>
-  </p>
-</section>
-
-</main>
-
-<footer class="wrap foot">
-  <p>© 2026 Ram Yadav</p>
-  <nav class="foot-links">
-    <a class="resume-btn" href="resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
-    <a href="privacy.html">Privacy</a>
-    <a href="terms.html">Terms</a>
-  </nav>
-</footer>
+</article>
+</dialog>
 
 <dialog class="lightbox" aria-label="Screenshot">
-  <form method="dialog"><button class="lb-close">Close</button></form>
+  <button class="lb-close" type="button">Close</button>
   <img alt="">
 </dialog>
 
-<script src="theme.js?v=20261222" defer></script>
-<script src="connect.js?v=20261222" defer></script>
-<script type="module" src="main.js?v=20261222"></script>
-<script type="module" src="room.js?v=20261222"></script>
+<script src="connect.js?v=20261223" defer></script>
+<script type="module">if (document.documentElement.className === 'live') import('./app/main.js'); else import('./app/flat.js');</script>
 <script src="/visit.js?v=20261203" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8d06e799ebae47a8966e0bc18af4d934"}'></script>
 </body>

@@ -8,9 +8,9 @@ const val = value => ({ value });
 
 export const face = () => ({
   lidL: 1, lidR: 1,           // 0 shut, 1 open, 1.3 wide
-  under: .25,                 // lower lids pushed up by a real smile
+  under: .36,                 // lower lids pushed up by a real smile
   browInL: 0, browOutL: 0, browInR: 0, browOutR: 0,
-  wide: .06, smile: .55, up: .014, low: .066,   // mouth: at rest he smiles with his upper teeth showing
+  wide: .075, smile: .78, up: .010, low: .060,   // mouth: at rest he smiles with his upper teeth showing
   puff: 0,                    // cheeks
   gazeX: 0, gazeY: 0, pupil: 1,
 });
@@ -78,8 +78,8 @@ export class Ram {
       m.castsShadow = false;
     };
     inside('bag', '#7a2620', 0, 'p += uMove.xyz * smoothstep(-.56, -.80, p.y);', T.BackSide);
-    inside('upper', '#f3ebe1', 1, '');
-    inside('lower', '#e6dcd0', 1, 'p += uMove.xyz;');
+    inside('upper', '#ddd2c6', 1, '');
+    inside('lower', '#cfc3b6', 1, 'p += uMove.xyz;');
     inside('tongue', '#b8504a', 1, 'p += uMove.xyz;');
 
     this.cloth = c('#1b1d22');

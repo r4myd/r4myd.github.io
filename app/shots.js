@@ -2,35 +2,40 @@
 import * as T from './vendor/three.js';
 
 const D = Math.PI / 180;
+// where the places stand along the road
+export const Z = { square: -25, home: -50, mahal: -82, kites: -92, roof: -110, lake: -129.5 };
+const S = Z.square, H = Z.home;
 // t: moment on the page's own clock. at: what to look at. yaw, up: from which side and how high, in degrees.
-// w, h: how much of the world must fit. wide, tall: the free part of the screen [left, top, right, bottom] on wide and on tall windows.
-const LEFT_TEXT = [.40, .06, 1, .96], RIGHT_TEXT = [0, .06, .60, .96], TOP = [0, .07, 1, .56];
+// w, h: how much of the world must fit. box: the free part of the screen [left, top, right, bottom], next to the text.
+// n: what is different on a tall, narrow window.
+const RIGHT = [.40, .06, 1, .96], LEFT = [0, .06, .60, .96], TOP = [0, .08, 1, .52];
 export const SHOTS = [
-  { t: 0, at: [.44, 2.55, 0], yaw: 0, up: 2, w: 11.4, h: 6.3, fov: 30, wide: [.02, .03, .98, .82], tall: [0, .10, 1, .74], tallW: 10.9 },
+  { t: 0, at: [.44, 3.12, 0], yaw: 0, up: 2, w: 12.6, h: 6.7, fov: 30, box: [.02, .045, .98, .80], n: { at: [.22, 4.5, 0], w: 11.6, h: 9.4, fov: 34, box: [0, .10, 1, .68] } },
   { t: .55, eye: [.02, 1.05, 4.6], look: [0, .92, -4], fov: 36 },
   { t: .95, eye: [0, .80, -.6], look: [0, .74, -8], fov: 44 },
   { t: 1.5, eye: [.10, .86, -4.2], look: [-.02, .66, -12], fov: 44 },
-  { t: 2, eye: [-.08, 1.00, -8.0], look: [0, .62, -15], fov: 42 },
-  { t: 3, at: [-.4, 1.35, -19.2], yaw: 14, up: 14, w: 8.4, h: 4.6, fov: 32, wide: LEFT_TEXT, tall: TOP },
-  { t: 4, at: [-1.2, 1.25, -19.2], yaw: 24, up: 9, w: 6.4, h: 3.9, fov: 32, wide: LEFT_TEXT, tall: TOP },
-  { t: 5, at: [1.4, 1.45, -19.2], yaw: -10, up: 12, w: 7.6, h: 4.4, fov: 32, wide: LEFT_TEXT, tall: TOP },
-  { t: 5.5, eye: [3.0, 6.0, -22], look: [0, 1.6, -34], fov: 34 },
-  { t: 6, at: [0, 1.35, -34], yaw: 24, up: 16, w: 6.6, h: 4.7, fov: 30, wide: LEFT_TEXT, tall: TOP },
-  { t: 7, at: [-.1, .75, -32.9], yaw: 10, up: 10, w: 3.6, h: 2.5, fov: 30, wide: LEFT_TEXT, tall: TOP },
-  { t: 8, at: [0, 1.15, -33.6], yaw: -4, up: 9, w: 6.0, h: 3.1, fov: 30, wide: LEFT_TEXT, tall: TOP },
-  { t: 9, at: [0, 2.35, -34], yaw: -24, up: 34, w: 4.8, h: 2.9, fov: 30, wide: LEFT_TEXT, tall: TOP },
-  { t: 10, at: [.4, 1.35, -32.8], yaw: -10, up: 8, w: 5.0, h: 3.3, fov: 30, wide: LEFT_TEXT, tall: TOP },
-  { t: 11, at: [0, 2.1, -34], yaw: 14, up: 12, w: 7.2, h: 5.6, fov: 30, wide: LEFT_TEXT, tall: TOP },
-  { t: 11.5, eye: [-3.5, 5.6, -36.5], look: [0, 2.9, -50], fov: 34 },
-  { t: 12, at: [0, 3.2, -50], yaw: 0, up: 5, w: 11.6, h: 7.6, fov: 30, wide: LEFT_TEXT, tall: TOP },
-  ...[[-3.05, 1.52], [0, 1.52], [3.05, 1.52], [3.05, 3.02], [0, 3.02], [-3.05, 3.02]].map(([x, z], i) => (
-    { t: 13 + i, at: [x, z + .55, -48.6], yaw: i % 2 ? -9 : 9, up: 3, w: 3.7, h: 2.7, fov: 30, wide: i % 2 ? RIGHT_TEXT : LEFT_TEXT, tall: TOP })),
-  { t: 18.5, eye: [0, 7.6, -40.5], look: [1.0, 9.6, -56], fov: 36 },
-  { t: 19, at: [0, 12.6, -60], yaw: 0, up: -10, w: 13, h: 8, fov: 36, wide: LEFT_TEXT, tall: [0, .05, 1, .46] },
-  { t: 20, at: [-.4, 3.6, -77.4], yaw: 16, up: 7, w: 7.4, h: 4.2, fov: 32, wide: RIGHT_TEXT, tall: TOP },
-  { t: 21, at: [.5, 4.3, -77.4], yaw: -16, up: 1, w: 7.6, h: 5.0, fov: 32, wide: RIGHT_TEXT, tall: TOP },
-  { t: 22, eye: [0, 1.9, -99.2], look: [0, 2.2, -116], fov: 34 },
-  { t: 23, eye: [0, 2.3, -99.6], look: [0, 6.4, -116], fov: 36 },
+  { t: 2, eye: [-.08, 1.00, -8.4], look: [0, .66, -18], fov: 42 },
+  { t: 3, at: [-.4, 1.5, S - 1.2], yaw: 13, up: 8, w: 8.6, h: 4.6, fov: 32, box: RIGHT, n: { at: [-1.75, 1.5, S - 1.4], yaw: 6, w: 4.6 } },
+  { t: 4, at: [-1.2, 1.4, S - 1.2], yaw: 24, up: 6, w: 6.6, h: 3.9, fov: 32, box: RIGHT, n: { at: [-1.7, 1.75, S - 1.4], yaw: 12, w: 4.3 } },
+  { t: 5, at: [1.3, 1.5, S - 1.2], yaw: -11, up: 8, w: 8.0, h: 4.4, fov: 32, box: RIGHT, n: { at: [1.85, 1.7, S - 1.6], yaw: -4, w: 5.9 } },
+  { t: 5.5, eye: [2.6, 4.6, S - 5], look: [0, 1.5, H], fov: 34 },
+  { t: 6, at: [.6, 1.35, H], yaw: 22, up: 9, w: 8.0, h: 4.7, fov: 30, box: RIGHT, n: { at: [0, 1.3, H], w: 5.6 } },
+  { t: 7, at: [-.1, .85, H + 1.1], yaw: 10, up: 6, w: 3.6, h: 2.5, fov: 30, box: RIGHT, n: { w: 3.0 } },
+  { t: 8, at: [0, 1.25, H + .4], yaw: -4, up: 6, w: 8.0, h: 3.3, fov: 30, box: RIGHT, n: { yaw: 0, w: 5.9 } },
+  { t: 9, at: [.3, 2.1, H], yaw: -24, up: 32, w: 6.6, h: 4.2, fov: 30, box: RIGHT, n: { at: [0, 2.2, H], w: 5.4 } },
+  { t: 10, at: [.4, 1.45, H + 1.2], yaw: -10, up: 6, w: 5.8, h: 3.5, fov: 30, box: RIGHT, n: { at: [.55, 1.4, H + 1.2], w: 4.6 } },
+  { t: 11, at: [0, 2.2, H], yaw: 14, up: 7, w: 7.4, h: 5.6, fov: 30, box: RIGHT, n: { at: [0, 2.3, H], w: 5.4 } },
+  { t: 11.55, eye: [-1.6, 7.0, H - 4], look: [0, 3.4, Z.mahal], fov: 34 },
+  { t: 12, at: [0, 3.2, Z.mahal], yaw: 0, up: 5, w: 11.6, h: 7.6, fov: 30, box: RIGHT, n: { w: 10.2 } },
+  ...[[-3.05, 1.52], [0, 1.52], [3.05, 1.52], [3.05, 3.02], [0, 3.02], [-3.05, 3.02]].map(([x, y], i) => (
+    { t: 13 + i, at: [x, y + .55, Z.mahal + 1.4], yaw: i % 2 ? -9 : 9, up: 3, w: 3.7, h: 2.7, fov: 30, box: i % 2 ? LEFT : RIGHT, n: { at: [x, y + .5, Z.mahal + 1.4], yaw: i % 2 ? -5 : 5, w: 3.0 } })),
+  { t: 18.5, eye: [0, 7.6, Z.mahal + 9.5], look: [1.0, 9.6, Z.mahal - 6], fov: 36 },
+  { t: 19, at: [0, 12.6, Z.kites], yaw: 0, up: -10, w: 13, h: 8, fov: 36, box: RIGHT, n: { at: [0, 12.9, Z.kites], w: 8.6, box: [0, .08, 1, .50] } },
+  { t: 20, at: [.9, 3.35, Z.roof + .6], yaw: 16, up: 6, w: 6.0, h: 3.5, fov: 32, box: LEFT, n: { at: [.75, 3.35, Z.roof + .6], w: 3.6 } },
+  { t: 21, at: [1.0, 4.1, Z.roof + .6], yaw: -14, up: 1, w: 7.0, h: 4.9, fov: 32, box: LEFT, n: { at: [1.1, 4.2, Z.roof + .6], w: 4.4 } },
+  { t: 21.5, eye: [0, 7.6, Z.roof - 1], look: [0, 3.4, Z.lake - 14], fov: 36 },
+  { t: 22, eye: [0, 1.9, Z.lake - 1.7], look: [0, 2.2, Z.lake - 18.5], fov: 34, n: { fov: 50 } },
+  { t: 23, eye: [0, 2.3, Z.lake - 2.1], look: [0, 6.4, Z.lake - 18.5], fov: 36, n: { fov: 50 } },
 ];
 
 export class Path {
@@ -45,10 +50,11 @@ export class Path {
   // work out every shot for this window
   fit(w, h) {
     const aspect = this.aspect = w / h, tall = this.tall = aspect < .86;
-    this.keys = SHOTS.map(s => {
-      if (s.eye) return [s.t, ...s.eye, ...s.look, s.fov * (tall ? 1.18 : 1), 0, 0];
-      const [x0, y0, x1, y1] = tall ? s.tall : s.wide, half = Math.tan(s.fov * D / 2);
-      const d = Math.max(s.h / (2 * half * (y1 - y0)), (tall && s.tallW || s.w) / (2 * half * aspect * (x1 - x0)));
+    this.keys = SHOTS.map(k => {
+      const s = tall ? { ...k, ...(k.at ? { fov: 42, box: TOP } : { fov: k.fov * 1.2 }), ...k.n } : k;
+      if (s.eye) return [s.t, ...s.eye, ...s.look, s.fov, 0, 0];
+      const [x0, y0, x1, y1] = s.box, half = Math.tan(s.fov * D / 2);
+      const d = Math.max(s.h / (2 * half * (y1 - y0)), s.w / (2 * half * aspect * (x1 - x0)));
       const a = s.yaw * D, e = s.up * D, [x, y, z] = s.at;
       return [s.t, x + d * Math.sin(a) * Math.cos(e), y + d * Math.sin(e), z + d * Math.cos(a) * Math.cos(e), x, y, z, s.fov, x0 + x1 - 1, 1 - y0 - y1];
     });
