@@ -86,14 +86,14 @@ float gap(vec2 ae, vec4 l) {
 
 // ---- skin ---------------------------------------------------------------------------------------------------------
 const SKIN = /* glsl */`
-uniform vec3 uSkin, uBlush, uLip;
+uniform vec3 uSkin, uBlush, uLip, uFill;
 vec3 skin(vec3 N, vec3 V, vec3 base, float ao, float glow, float rough, float shine) {
   float nl = dot(N, uSunDir), nv = max(dot(N, V), .001), sh = sunlit(vWorld, N);
   // light sinks in and comes out red at the edge of the shadow
   vec3 wrap = vec3(.29, .21, .17);
   vec3 dif = pow(clamp((nl + wrap) / (1. + wrap), 0., 1.), vec3(1.30)) * pow(vec3(sh), vec3(.72, 1., 1.08));
   vec3 deep = pow(vec3(ao), vec3(.85, 1.12, 1.22));
-  vec3 lit = uSunCol * dif * mix(vec3(1.), deep, .5) + skyAt(N) * deep;
+  vec3 lit = uSunCol * dif * mix(vec3(1.), deep, .5) + skyAt(N) * deep + uFill * (.35 + .65 * nv) * deep;
   lit += uSunCol * vec3(1., .26, .13) * glow * (pow(max(dot(-N, uSunDir), 0.), 1.2) * .16 + pow(max(dot(V, -uSunDir), 0.), 3.) * .45);
   vec3 H = normalize(uSunDir + V);
   float nh = max(dot(N, H), 0.), f = .028 + .972 * pow(1. - max(dot(V, H), 0.), 5.);
@@ -202,7 +202,7 @@ void main() {
 export const eyeFrag = /* glsl */`
 in vec3 vWorld, vN, vDir;
 flat in mat3 vRot;
-uniform vec3 uGaze, uIris;
+uniform vec3 uGaze, uIris, uFill;
 uniform float uPupil;
 uniform vec4 uLid;
 ${LID}
@@ -227,7 +227,7 @@ void main() {
   base = mix(base, vec3(.52, .24, .20), smoothstep(-.64, -.82, ae.x * uLid.z) * .85);          // the pink inner corner
   float ao = (smoothstep(-.02, .20, gp) * .55 + .45) * mix(.45, 1., smoothstep(.0, .24, top));      // the lids shade the eye
   float nl = dot(N, uSunDir), sh = sunlit(vWorld, N);
-  vec3 col = base * (uSunCol * clamp((nl + .35) / 1.35, 0., 1.) * mix(.45, 1., sh) * .85 + skyAt(N)) * ao;
+  vec3 col = base * (uSunCol * clamp((nl + .35) / 1.35, 0., 1.) * mix(.45, 1., sh) * .85 + skyAt(N) + uFill) * ao;
   // wet surface: a soft window above, a small glint below
   vec3 bulge = normalize(N - vRot * (r * q.x + u * q.y) * .20 * smoothstep(IR + .1, .1, ang)), R = reflect(-V, bulge);
   col += skyAt(R) * (.025 + .5 * pow(1. - max(dot(bulge, V), 0.), 5.)) * ao;
@@ -299,8 +299,8 @@ void main() {
   vec3 V = normalize(cameraPosition - w.xyz);
   vec4 clip = projectionMatrix * viewMatrix * w;
   float wide = uWidth * (1. - s * s * .85) * (.75 + .5 * line.w), px = clip.w * uPixel;
-  vThin = clamp(wide / (px * .62), .22, 1.);
-  w.xyz += normalize(cross(vT, V)) * line.x * max(wide, px * .62);
+  vThin = clamp(wide / (px * .75), 0., 1.);                                    // thinner than a pixel: see-through instead
+  w.xyz += normalize(cross(vT, V)) * line.x * max(wide, px * .75);
   vN = normalize(mat3(modelMatrix) * (position - vec3(0., .1, -.1)));
   vWorld = w.xyz; vLine = line.yzw;
   gl_Position = projectionMatrix * viewMatrix * w;
@@ -321,7 +321,9 @@ void main() {
 export const clothFrag = /* glsl */`
 ${IN}
 uniform vec3 uCloth;
+uniform float uCut;
 void main() {
+  if (vWorld.y < uCut) discard;                      // hidden behind the wall he stands at
   vec3 N = normalize(vN), V = normalize(cameraPosition - vWorld), r = vRest;
   vec2 k = vec2(atan(r.x, r.z + .3) * 1.1, r.y) * 150.;
   float px = max(fwidth(k.x), fwidth(k.y)), weave = (sin(k.x * 3.1) * sin(k.y * 3.1)) * smoothstep(1.2, .3, px);
@@ -339,13 +341,13 @@ void main() {
 
 export const mouthFrag = /* glsl */`
 ${IN}
-uniform vec3 uTint;
+uniform vec3 uTint, uFill;
 uniform float uGloss;
 void main() {
   vec3 N = normalize(vN) * (gl_FrontFacing ? 1. : -1.), V = normalize(cameraPosition - vWorld);
   float depth = smoothstep(.40, .68, vRest.z) * smoothstep(.36, .20, abs(vRest.x)), nl = dot(N, uSunDir);
   float sh = mix(.5, 1., sunlit(vWorld, N));
-  vec3 col = uTint * (uSunCol * clamp((nl + .55) / 1.55, 0., 1.) * sh * .62 + skyAt(N) * .9) * mix(.12, 1., depth);
+  vec3 col = uTint * (uSunCol * clamp((nl + .55) / 1.55, 0., 1.) * sh * .62 + skyAt(N) * .9 + uFill) * mix(.20, 1., depth);
   float nh = max(dot(N, normalize(uSunDir + V)), 0.);
   col += uSunCol * (pow(nh, 120.) * .30 + pow(nh, 20.) * .03) * uGloss * sh * depth;
   outColor = vec4(finish(haze(col, distance(cameraPosition, vWorld))), 1.);

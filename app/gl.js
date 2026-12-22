@@ -23,17 +23,29 @@ async function open(url) {
     at += len * 2;
     return out;
   };
-  return { head, read };
+  // corners of triangles: how far each one is from the newest corner so far
+  const corners = count => {
+    const out = new Uint16Array(count);
+    for (let i = 0, top = 0; i < count; i++) {
+      const c = bytes[at + i] | (bytes[at + i + count] << 8);
+      out[i] = top - c;
+      if (!c) top++;
+    }
+    at += count * 2;
+    return out;
+  };
+  return { head, read, corners };
 }
 
 export async function loadPack(url) {
-  const { head, read } = await open(url), out = {};
+  const { head, read, corners } = await open(url), out = {};
   for (const m of head) {
-    const q = read(m.nv, 3), o = new Int16Array(read(m.nv, 2).buffer), d = read(m.nv, 4), more = m.more && read(m.nv, 4), index = read(m.nt, 3);
+    const step = (1 << m.pb) - 1, turn = (1 << (m.nb - 1)) - 1;
+    const q = read(m.nv, 3), o = new Int16Array(read(m.nv, 2).buffer), d = read(m.nv, 4), more = m.more && read(m.nv, 4), index = corners(m.nt * 3);
     const pos = new Float32Array(m.nv * 3), nor = new Float32Array(m.nv * 3), data = new Uint8Array(m.nv * 4);
     for (let i = 0; i < m.nv; i++) {
-      for (let k = 0; k < 3; k++) pos[i * 3 + k] = m.lo[k] + (q[i * 3 + k] / 65535) * m.size[k];
-      let x = o[i * 2] / 32767, y = o[i * 2 + 1] / 32767;
+      for (let k = 0; k < 3; k++) pos[i * 3 + k] = m.lo[k] + (q[i * 3 + k] / step) * m.size[k];
+      let x = o[i * 2] / turn, y = o[i * 2 + 1] / turn;
       const z = 1 - Math.abs(x) - Math.abs(y);
       if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)];
       const l = Math.hypot(x, y, z);
@@ -58,7 +70,7 @@ export async function loadLines(url) {
   for (const h of head) {
     const rows = h.n * h.m, q = read(rows, 3), shade = read(rows, 1);
     const pos = new Float32Array(rows * 6), dir = new Float32Array(rows * 6), line = new Float32Array(rows * 8), index = new Uint32Array(h.n * (h.m - 1) * 6);
-    const P = (r, k) => h.lo[k] + (q[r * 3 + k] / 65535) * h.size[k];
+    const step = (1 << h.pb) - 1, P = (r, k) => h.lo[k] + (q[r * 3 + k] / step) * h.size[k];
     for (let i = 0, t = 0; i < h.n; i++) {
       const rnd = (i * .6180339) % 1;
       for (let j = 0; j < h.m; j++) {
@@ -143,6 +155,7 @@ const DEPTH_FRAG = 'void main() {}';
 // a material and its shadow twin, made from the same vertex code
 export function material({ vertex, fragment, shadowFragment, uniforms = {}, ...opts }) {
   const u = { ...light, ...uniforms };
+  vertex = `uniform float uTime;\n${vertex}`;
   const m = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: u, vertexShader: vertex, fragmentShader: `out vec4 outColor;\n${LIGHT}\n${fragment}`, ...opts });
   m.userData.shadow = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: u, vertexShader: vertex, fragmentShader: shadowFragment ? `${LIGHT}\n${shadowFragment}` : DEPTH_FRAG, side: T.DoubleSide, colorWrite: false, defines: { ...opts.defines, SHADOW: 1 } });
   return m;

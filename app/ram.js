@@ -16,7 +16,8 @@ export const face = () => ({
 });
 
 export class Ram {
-  constructor(pack, lines) {
+  // mini: the light copy used for the small figure in the city, without single hairs and without the inside of the mouth
+  constructor(pack, lines, mini = false) {
     this.root = new T.Group();
     this.body = new T.Group();
     this.neck = new T.Group();            // the head turns here
@@ -32,7 +33,7 @@ export class Ram {
       uLidR: val(new T.Vector4(1, 0, 1, 0)), uLidL: val(new T.Vector4(1, 0, -1, 0)),
       uGrabAt: val(new T.Vector3(0, 0, .8)), uGrab: val(new T.Vector3()), uSwing: val(new T.Vector3()), uMove: val(new T.Vector4()),
       uSkin: c('#aa7054'), uBlush: c('#a85445'), uLip: c('#8a4f47'),
-      uHair: c('#0e0a09'), uSheen: c('#6f6058'), uPixel: this.pixel = val(.002),
+      uFill: c('#000000'), uCut: val(-99), uHair: c('#0e0a09'), uSheen: c('#6f6058'), uPixel: this.pixel = val(.002),
     };
     const mesh = (geo, opts, parent = this.head) => {
       const m = new T.Mesh(geo, material({ ...opts, uniforms: { ...shared, ...opts.uniforms } }));
@@ -41,16 +42,20 @@ export class Ram {
       return m;
     };
     const aa = { alphaToCoverage: true };
+    // single hairs are blended in, thinner than a pixel if need be
+    const fine = { fragment: strandFrag, side: T.DoubleSide, transparent: true, depthWrite: false };
+    const hairs = (geo, move, width, u = {}) => { const m = mesh(geo, { ...fine, vertex: strandVert(move), uniforms: { uWidth: val(width), ...u } }); m.castsShadow = false; m.renderOrder = 2; return m; };
 
     mesh(pack.skin, { vertex: vertex('return jelly(mimic(p));', 'in vec4 more;\nout vec3 vFace;\nout float vBrow;', 'vFace = mimic(p); vBrow = more.x;'), fragment: skinFrag, ...aa });
     this.sway = val(new T.Vector4());
-    mesh(pack.hair, { vertex: vertex('float s = data.z; return jelly(p + uMove.xyz * s * s);', hairExtra, hairFirst), fragment: hairFrag, uniforms: { uMove: this.sway } });
-    mesh(lines.hair, { vertex: strandVert('return jelly(p + uMove.xyz * s * s);'), fragment: strandFrag, side: T.DoubleSide, ...aa, uniforms: { uMove: this.sway, uWidth: val(.0044) } });
-    mesh(lines.brow, { vertex: strandVert('return jelly(mimic(p));'), fragment: strandFrag, side: T.DoubleSide, ...aa, uniforms: { uWidth: val(.0030) } }).castsShadow = false;
+    this.hair = mesh(pack.hair, { vertex: vertex('float s = data.z; return jelly(p + uMove.xyz * s * s);', hairExtra, hairFirst), fragment: hairFrag, uniforms: { uMove: this.sway } });
+    if (lines) this.strands = [
+      hairs(lines.hair, 'return jelly(p + uMove.xyz * s * s);', .0046, { uMove: this.sway }),
+      hairs(lines.brow, 'return jelly(mimic(p));', .0034),
+      hairs(lines.beard, 'return jelly(mimic(p));', .0034),
+    ];
 
-    mesh(lines.beard, { vertex: strandVert('return jelly(mimic(p));'), fragment: strandFrag, side: T.DoubleSide, ...aa, uniforms: { uWidth: val(.0030) } }).castsShadow = false;
-
-    const ball = new T.SphereGeometry(R_EYE, 48, 32);
+    const ball = mini ? new T.SphereGeometry(R_EYE, 20, 14) : new T.SphereGeometry(R_EYE, 48, 32);
     this.eyes = [1, -1].map(side => {
       const at = new T.Vector3(EYE[0] * side, EYE[1], EYE[2]);
       const u = { uAt: val(at), uLid: shared[side > 0 ? 'uLidR' : 'uLidL'], uGaze: val(new T.Vector3(0, 0, 1)), uPupil: val(1), uIris: c('#43281b') };
@@ -64,8 +69,10 @@ export class Ram {
       return u;
     });
 
-    // inside the mouth: the lower teeth and the tongue ride on the jaw
     this.jaw = val(new T.Vector4());
+    if (mini) return;
+
+    // inside the mouth: the lower teeth and the tongue ride on the jaw
     const inside = (name, tint, gloss, move, side = T.FrontSide) => {
       const m = mesh(pack[name], { vertex: vertex(`${move} return jelly(p);`), fragment: mouthFrag, side, uniforms: { uTint: c(tint), uGloss: val(gloss), uMove: this.jaw } });
       m.castsShadow = false;
