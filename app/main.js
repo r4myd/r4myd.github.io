@@ -96,22 +96,33 @@ for (const h of $$('[data-words]')) {
 
 // ---- the world -------------------------------------------------------------------------------------------------------------------
 const canvas = $('#world');
-// no 3D here, or only in slow motion? Then the page shows its still pictures instead
+let renderer, paused = false, still = false, wired = false, started = false, lenis = null;
+// no 3D here, or only in slow motion? Then the page shows its still pictures instead, and stays with them
 function flat() {
-  paused = true;
+  if (still) return;
+  still = paused = true;
+  // what is being read right now stays on the screen
+  const here = started && (clock.x > 21.5 ? marks.contact : $$('main .panel[data-from]').findLast(p => +p.dataset.from <= clock.x + .3));
+  lenis?.destroy();                                // it would hold on to the wheel and never move again
+  lenis = null;
   root.className = 'flat';
-  import('./flat.js');
+  if (!wired) import('./flat.js');
+  if (here) scrollTo({ top: here.getBoundingClientRect().top + scrollY - Math.max(0, (innerHeight - here.offsetHeight) / 2), behavior: 'instant' });
 }
-let renderer, paused = false;
-try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false, failIfMajorPerformanceCaveat: true }); } catch (e) { flat(); throw e; }
+addEventListener('still', e => { e.preventDefault(); flat(); });      // index.html sends this when a file hangs
+try {
+  if (root.classList.contains('flat')) throw new Error('this script came too late, the still pictures are up');
+  renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false, failIfMajorPerformanceCaveat: true });
+} catch (e) { flat(); throw e; }
 renderer.autoClear = false;
 renderer.outputColorSpace = 'srgb-linear';       // the shaders write finished colours themselves, so one program serves the screen and the textures
 const camera = new T.PerspectiveCamera(30, 1, .1, 400), path = new Path(camera), world = new World(renderer);
 const ray = new T.Raycaster(), at = new T.Vector3(), face = { x: 0, y: 0, u: 1 }, sway = { x: new Spring(0, 30, 9), y: new Spring(0, 30, 9) };
 const clock = new Spring(0, 70, 16.7), pointer = { x: 0, y: 0, px: -1, py: -1, moved: 0 };
-let quality = 1, most = 1, holder = null, lenis = null, started = false, now = 0, slow = 0, crawl = 0, warm = [];
+let quality = 1, most = 1, holder = null, now = 0, slow = 0, crawl = 0, warm = [];
 
 function resize() {
+  if (still) return;
   const t = started ? moment(scrollY) : 99, was = [W, H];
   W = canvas.clientWidth; H = canvas.clientHeight;
   most = Math.min(devicePixelRatio || 1, touch ? 1.75 : 1.5);
@@ -296,7 +307,7 @@ function watchForm() {
   form.addEventListener('change', e => { if (e.target.name === 'kind') { holder.actor.mood(e.target.value === 'hire' ? 'wow' : 'happy', 1.1); holder.tap = .8; } });
   new MutationObserver(() => {
     const done = $('.sent', board);
-    if (!done || holder.sent) return;
+    if (still || !done || holder.sent) return;
     holder.sent = true;
     done.animate([{ height: `${holder.tall}px`, easing: 'cubic-bezier(.5, 0, .2, 1)' }, { height: `${done.offsetHeight}px` }], 900);
     holder.actor.steady = 'happy';
@@ -313,6 +324,7 @@ function watchForm() {
 let last = 0, tick = 0, used = 0, skip = false;
 for (const e of ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchmove']) addEventListener(e, () => { used = performance.now(); }, { passive: true });
 function frame(ms) {
+  if (still) return;
   requestAnimationFrame(frame);
   // nobody touched anything for half a minute: every second frame is enough, and the fan stays quiet
   const resting = ms - used > 30000 && act.t < 0;
@@ -443,7 +455,8 @@ const longer = el => el.scrollHeight > el.clientHeight + 1;
 const fitTouch = page => { page.style.touchAction = longer(page) ? '' : 'pinch-zoom'; };   // a page that fits must not drag the street behind it
 addEventListener('resize', () => { const page = $('dialog.sheet[open] > article'); if (page) fitTouch(page); });   // the phone was turned
 function dialogs() {
-  const box = $('.lightbox'), hush = on => { paused = on; on ? lenis?.stop() : lenis?.start(); root.classList.toggle('reading', on); };
+  wired = true;
+  const box = $('.lightbox'), hush = on => { paused = on || still; on ? lenis?.stop() : lenis?.start(); root.classList.toggle('reading', on); };
   document.addEventListener('click', e => {
     const open = e.target.closest('[data-open]'), zoom = e.target.closest('.zoom');
     if (open) {
@@ -474,12 +487,12 @@ function travel() {
     return true;
   };
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]');
+    const a = !still && e.target.closest('a[href^="#"]');
     if (a && to(a.getAttribute('href').slice(1) || 'top')) { e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); }
   });
   // keyboard users: what gets the focus also gets on screen
   document.addEventListener('focusin', e => {
-    const p = e.target.closest('.panel:not(.on)');
+    const p = !still && e.target.closest('.panel:not(.on)');
     if (p && e.target.matches(':focus-visible')) to(e.target.closest('[data-at]')?.dataset.at || p.closest('section').id);
   });
   return to;
@@ -490,6 +503,7 @@ async function start() {
   const bar = $('.dawn');
   resize();
   await world.first(k => bar?.style.setProperty('--k', k));
+  if (still) return;
   resize();
   dialogs();
   const to = travel();
@@ -500,14 +514,16 @@ async function start() {
 
   world.scene.updateMatrixWorld(true);
   await Promise.all([renderer.compileAsync(world.scene, camera).catch(() => {}), world.sun.prepare(renderer, world.scene)]);
+  if (still) return;
   const seen = sessionStorage.getItem('opened'), deep = location.hash && location.hash !== '#top';
   if (deep) to(location.hash.slice(1));
   opening(!!seen || scrollY > 40 || deep);
   try { sessionStorage.setItem('opened', '1'); } catch {}
   clock.set(moment(scrollY));
-  requestAnimationFrame(ms => { last = ms / 1000; frame(ms); requestAnimationFrame(() => { started = true; root.classList.add('ready'); }); });
+  requestAnimationFrame(ms => { last = ms / 1000; frame(ms); requestAnimationFrame(() => { if (still) return; started = true; root.classList.add('ready'); }); });
 
   await world.rest();
+  if (still) return;
   resize();
   await Promise.all([renderer.compileAsync(world.scene, camera).catch(() => {}), world.sun.prepare(renderer, world.scene)]);
   // everything further down gets ready while you look at the first screen

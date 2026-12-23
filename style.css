@@ -351,7 +351,7 @@ figcaption { margin-top: .5em; font-size: .95rem; color: var(--soft); }
 }
 
 /* ---- without 3D, or with less motion: the same day as still pictures ---- */
-.flat .stage, .flat .dawn, .flat .says, .flat .dial, .flat .walk, .flat .holder { display: none; }
+.flat .stage, .flat .dawn, .flat .says, .flat .dial, .flat .walk, .flat .holder, .flat .rehearsal { display: none; }
 .flat body { background: linear-gradient(#d3a07c, #fbe3c4 9%, #cfe5f2 45%, #fbe0b8 72%, #eab0a4 86%, #6b4a86); }
 .flat .top { position: absolute; grid-template-columns: 1fr auto; }
 .flat section { padding: clamp(26px, 5vw, 60px) var(--side); }
@@ -364,6 +364,7 @@ figcaption { margin-top: .5em; font-size: .95rem; color: var(--soft); }
 .flat .hero-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1em 2em; align-items: end; padding: 0 var(--side) clamp(18px, 3.8vh, 44px); }
 .flat .card { width: auto; font-size: 1.05rem; }
 .flat .s-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.flat .s-tools .mark { display: none; }   /* flat.js finds the card itself */
 .flat .s-tools .panel:has(.still) { grid-column: 1 / -1; }
 .flat .s-tools .panel { align-items: stretch; } .flat .s-tools .panel:has(.still) { align-items: center; }
 .flat .s-tools .card.small { align-content: start; }

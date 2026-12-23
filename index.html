@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261223">
+<link rel="stylesheet" href="style.css?v=20261223b">
 <script>
 // the 3D world needs WebGL 2; without it, on a slow line, or if you asked for less motion, the same page comes as still pictures
 (function (d) {
@@ -28,20 +28,20 @@
   d.className = ok ? 'live early' : 'flat';
 })(document.documentElement);
 </script>
-<script type="importmap">{"imports": {"/app/main.js": "/app/main.js?v=20261223", "/app/world.js": "/app/world.js?v=20261223", "/app/city.js": "/app/city.js?v=20261223", "/app/gl.js": "/app/gl.js?v=20261223", "/app/day.js": "/app/day.js?v=20261223", "/app/shots.js": "/app/shots.js?v=20261223", "/app/actor.js": "/app/actor.js?v=20261223", "/app/ram.js": "/app/ram.js?v=20261223", "/app/face.js": "/app/face.js?v=20261223", "/app/figure.js": "/app/figure.js?v=20261223", "/app/holder.js": "/app/holder.js?v=20261223", "/app/flat.js": "/app/flat.js?v=20261223", "/app/vendor/three.js": "/app/vendor/three.js?v=20261223", "/app/vendor/lenis.js": "/app/vendor/lenis.js?v=20261223"}}</script>
-<link rel="modulepreload" href="/app/main.js?v=20261223">
-<link rel="modulepreload" href="/app/world.js?v=20261223">
-<link rel="modulepreload" href="/app/city.js?v=20261223">
-<link rel="modulepreload" href="/app/gl.js?v=20261223">
-<link rel="modulepreload" href="/app/day.js?v=20261223">
-<link rel="modulepreload" href="/app/shots.js?v=20261223">
-<link rel="modulepreload" href="/app/actor.js?v=20261223">
-<link rel="modulepreload" href="/app/ram.js?v=20261223">
-<link rel="modulepreload" href="/app/face.js?v=20261223">
-<link rel="modulepreload" href="/app/figure.js?v=20261223">
-<link rel="modulepreload" href="/app/holder.js?v=20261223">
-<link rel="modulepreload" href="/app/vendor/three.js?v=20261223">
-<link rel="modulepreload" href="/app/vendor/lenis.js?v=20261223">
+<script type="importmap">{"imports": {"/app/main.js": "/app/main.js?v=20261223b", "/app/world.js": "/app/world.js?v=20261223b", "/app/city.js": "/app/city.js?v=20261223b", "/app/gl.js": "/app/gl.js?v=20261223b", "/app/day.js": "/app/day.js?v=20261223b", "/app/shots.js": "/app/shots.js?v=20261223b", "/app/actor.js": "/app/actor.js?v=20261223b", "/app/ram.js": "/app/ram.js?v=20261223b", "/app/face.js": "/app/face.js?v=20261223b", "/app/figure.js": "/app/figure.js?v=20261223b", "/app/holder.js": "/app/holder.js?v=20261223b", "/app/flat.js": "/app/flat.js?v=20261223b", "/app/vendor/three.js": "/app/vendor/three.js?v=20261223b", "/app/vendor/lenis.js": "/app/vendor/lenis.js?v=20261223b"}}</script>
+<link rel="modulepreload" href="/app/main.js?v=20261223b">
+<link rel="modulepreload" href="/app/world.js?v=20261223b">
+<link rel="modulepreload" href="/app/city.js?v=20261223b">
+<link rel="modulepreload" href="/app/gl.js?v=20261223b">
+<link rel="modulepreload" href="/app/day.js?v=20261223b">
+<link rel="modulepreload" href="/app/shots.js?v=20261223b">
+<link rel="modulepreload" href="/app/actor.js?v=20261223b">
+<link rel="modulepreload" href="/app/ram.js?v=20261223b">
+<link rel="modulepreload" href="/app/face.js?v=20261223b">
+<link rel="modulepreload" href="/app/figure.js?v=20261223b">
+<link rel="modulepreload" href="/app/holder.js?v=20261223b">
+<link rel="modulepreload" href="/app/vendor/three.js?v=20261223b">
+<link rel="modulepreload" href="/app/vendor/lenis.js?v=20261223b">
 </head>
 <body>
 <a class="skip" href="#contact">Skip to the contact form</a>
@@ -525,10 +525,25 @@
   <img alt="">
 </dialog>
 
-<script src="connect.js?v=20261223" defer></script>
+<script src="connect.js?v=20261223b" defer></script>
 <script type="module">
 const root = document.documentElement, still = () => { root.className = 'flat'; return import('./app/flat.js'); };
-if (root.classList.contains('live')) { rehearse(); import('./app/main.js').catch(still); } else still();
+if (root.classList.contains('live')) { rehearse(); watch(); import('./app/main.js').catch(still); } else still();
+
+// A file that hangs on a bad line must not leave anyone in front of a drawing. Nothing new for 12 seconds, or 25 in all, and the
+// page comes as still pictures. Only seconds on the screen count: a tab in the background may wait.
+function watch() {
+  let quiet = 0, all = 0, files = 0;
+  const tick = setInterval(() => {
+    if (/ready|flat/.test(root.className)) return clearInterval(tick);
+    if (document.hidden) return;
+    const n = performance.getEntriesByType('resource').length;
+    quiet = n > files ? 0 : quiet + 1; files = n; all++;
+    if (quiet < 12 && all < 25) return;
+    clearInterval(tick);
+    if (dispatchEvent(new Event('still', { cancelable: true }))) still();
+  }, 1000);
+}
 
 // The first card, the first photo and the first soft shadow make the browser build its own drawing programs, and the picture
 // stops for a moment. So one of each kind comes in once while the page is still loading, too faint to see.
