@@ -175,8 +175,20 @@ const letGo = e => {
 };
 addEventListener('pointerup', letGo);
 addEventListener('pointercancel', letGo);
-// a finger on his face pulls the face, not the page
-addEventListener('touchstart', e => { const f = e.touches[0]; if (!e.target.closest('a,button,dialog') && hitFace(f.clientX, f.clientY)) e.preventDefault(); }, { passive: false });
+// a finger on his face pulls the face, not the page. Only a quick swipe upwards goes to the page: that is how people scroll on
+let finger = null;
+addEventListener('touchstart', e => {
+  const f = e.touches[0];
+  finger = !e.target.closest('a,button,dialog') && hitFace(f.clientX, f.clientY) ? { x: f.clientX, y: f.clientY, t: e.timeStamp, pulls: null } : null;
+}, { passive: true });
+addEventListener('touchmove', e => {
+  if (!finger) return;
+  if (finger.pulls === null) {
+    const f = e.touches[0], up = finger.y - f.clientY;
+    finger.pulls = !(up > Math.abs(f.clientX - finger.x) * 1.3 && e.timeStamp - finger.t < 180);
+  }
+  if (finger.pulls && e.cancelable) e.preventDefault();
+}, { passive: false });
 
 const says = $('.says'), lines = $$('.says [data-line]');
 function bubble(n) {
