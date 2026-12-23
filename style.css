@@ -331,6 +331,9 @@ figcaption { margin-top: .5em; font-size: .95rem; color: var(--soft); }
   .years { gap: .55em; } .years li { padding-left: 3.5em; } .years h3 { font-size: 1.1em; }
   .ask { grid-template-columns: minmax(0, 1fr); padding: 84px 12px 40px; gap: 205px; }
   .ask-text { padding: 0 8px; } .live .ask-text { margin-top: 0; }
+  /* on a phone these words pass over lit windows, lanterns and the moon: a soft shade behind them keeps them readable */
+  .live .ask-text, .goodnight > div { position: relative; --bleed: 12px; }
+  .live .ask-text::before, .goodnight > div::before { content: ''; position: absolute; inset: -56px calc(var(--bleed) * -1); z-index: -1; pointer-events: none; --shade: 22 18 62; background: linear-gradient(transparent, rgb(var(--shade) / .28) 26px, rgb(var(--shade) / .6) 64px, rgb(var(--shade) / .6) calc(100% - 64px), rgb(var(--shade) / .28) calc(100% - 26px), transparent); }
   .contact-form { padding: 6px 2px 2px; }
   .p-grid, .shots { grid-template-columns: minmax(0, 1fr); }
   .shots.phones { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -518,5 +521,5 @@ a.more { text-decoration: none; }
   .stations b { display: block; font-size: 1.12rem; } .stations span { color: var(--soft); }
   .log { font-size: .88rem; }
   .fly.cut { left: 30%; top: 8%; }
-  .goodnight { padding: 190px 20px 0; min-height: 100svh; }
+  .goodnight { padding: 150px 20px 0; min-height: 100svh; } .goodnight > div { --bleed: 20px; }
 }

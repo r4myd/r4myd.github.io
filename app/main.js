@@ -428,6 +428,8 @@ function sendAhead(z, part) {
 
 // ---- detail pages, pictures in full size --------------------------------------------------------------------------------------------------------------------------
 const longer = el => el.scrollHeight > el.clientHeight + 1;
+const fitTouch = page => { page.style.touchAction = longer(page) ? '' : 'pinch-zoom'; };   // a page that fits must not drag the street behind it
+addEventListener('resize', () => { const page = $('dialog.sheet[open] > article'); if (page) fitTouch(page); });   // the phone was turned
 function dialogs() {
   const box = $('.lightbox'), hush = on => { paused = on; on ? lenis?.stop() : lenis?.start(); root.classList.toggle('reading', on); };
   document.addEventListener('click', e => {
@@ -436,7 +438,7 @@ function dialogs() {
       const d = $('#' + open.dataset.open), page = $('article', d);
       d.showModal(); hush(true);
       page.scrollTop = 0; page.focus({ preventScroll: true });
-      page.style.touchAction = longer(page) ? '' : 'pinch-zoom';
+      fitTouch(page);
     }
     if (zoom) { const i = $('img', zoom), o = $('img', box); o.src = i.currentSrc || i.src; o.alt = i.alt; box.showModal(); }
     if (e.target.closest('.lb-close') || e.target === box || e.target.closest('.lightbox img')) box.close();

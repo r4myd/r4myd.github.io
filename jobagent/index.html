@@ -95,7 +95,7 @@
   <div class="why-copy">
     <h2>Why I built it</h2>
     <p>A job search is mostly the kind of work I automate for others: checking the same boards every day, sorting mail, typing the same details into one form after another. So I gave that part to an agent.</p>
-    <p>The time it saves goes into the part a machine shouldn’t do: picking the companies I actually want, fixing drafts that don’t sound like me, and getting ready for the calls. Every portal application waits for my yes, and your reply comes straight to me.</p>
+    <p>The time it saves goes into the part a machine shouldn’t do, like getting ready for the calls. Once a second agent passes the draft, it applies on its own. Interviews, offers, pay and joining dates always come to me.</p>
     <p class="why-last">If you’re hiring someone to automate your team’s work, this is the most honest sample I have: a real problem, a working system, and I use it every day.</p>
   </div>
   <div class="ledger" aria-hidden="true"><div class="log"></div></div>
@@ -103,8 +103,8 @@
 
 <section class="wrap">
   <h2>One scan, start to finish</h2>
-  <p class="intro">Every two hours during my working day it runs one scan. Most of it is plain Python; the agent does the reading and writing, and it can only use what I’ve written down about myself.</p>
-  <div class="flow-wrap"><svg class="flow" viewBox="0 0 900 200" role="img" aria-label="Job post, score, draft, review, then apply after Ram's yes and mail the hiring address, then tracker">
+  <p class="intro">Every four hours during my working day it runs one scan. Most of it is plain Python; the agent does the reading and writing, and it can only use what I’ve written down about myself.</p>
+  <div class="flow-wrap"><svg class="flow" viewBox="0 0 900 200" role="img" aria-label="Job post, score, draft, review, then apply and mail the hiring address, then tracker">
     <g class="edges">
       <path d="M130 100 L165 100"/><path d="M275 100 L310 100"/><path d="M420 100 L455 100"/>
       <path d="M565 100 C590 100 590 50 615 50"/><path d="M565 100 C590 100 590 150 615 150"/>
@@ -115,7 +115,7 @@
       <rect x="165" y="72" width="110" height="56" rx="10"/><text x="220" y="96">Score</text><text class="s" x="220" y="114">0–100, my rules</text>
       <rect x="310" y="72" width="110" height="56" rx="10"/><text x="365" y="96">Draft</text><text class="s" x="365" y="114">for this role only</text>
       <rect x="455" y="72" width="110" height="56" rx="10"/><text x="510" y="96">Review</text><text class="s" x="510" y="114">second agent</text>
-      <rect x="615" y="24" width="120" height="52" rx="10"/><text x="675" y="46">Apply</text><text class="s" x="675" y="63">after my yes</text>
+      <rect x="615" y="24" width="120" height="52" rx="10"/><text x="675" y="46">Apply</text><text class="s" x="675" y="63">after the review</text>
       <rect x="615" y="124" width="120" height="52" rx="10"/><text x="675" y="146">Mail</text><text class="s" x="675" y="163">to the hiring address</text>
       <rect class="end" x="785" y="72" width="100" height="56" rx="10"/><text x="835" y="105">Tracker</text>
     </g>
@@ -125,7 +125,7 @@
     <li><div><b>Score</b><span>0–100 against my rules; below 60 is logged and dropped</span></div></li>
     <li><div><b>Draft</b><span>written for this role only, from facts about me</span></div></li>
     <li><div><b>Review</b><span>a second agent checks every line</span></div></li>
-    <li><div><b>Apply and mail</b><span>it fills the application once I say yes, and mails the hiring address from the post</span></div></li>
+    <li><div><b>Apply and mail</b><span>it fills the application and mails the hiring address from the post</span></div></li>
     <li><div><b>Tracker</b><span>one record per job, so nothing is sent twice</span></div></li>
   </ol>
 </section>
@@ -136,7 +136,7 @@
     <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.500 5.500"/></svg></i><div><h3>Finds the right posts</h3><p>It looks through job boards, company pages and the alerts in my inbox, and drops anything outside what I do.</p></div></li>
     <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg></i><div><h3>Writes one draft per role</h3><p>Posts that score 60 or more get a draft for that company only, from a file of facts about me. What the file doesn’t back up stays blank.</p></div></li>
     <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2.200 2.200L15.500 10"/></svg></i><div><h3>Gets checked before it leaves</h3><p>A second agent fails any claim it can’t trace and any line that sounds like a template. Most drafts go round two or three times.</p></div></li>
-    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 4l-6 17-4-7zM11 14 21 4"/></svg></i><div><h3>Applies for me</h3><p>Once I say yes on Telegram, it fills the application, attaches my resume and mails the hiring address from the post.</p></div></li>
+    <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 4l-6 17-4-7zM11 14 21 4"/></svg></i><div><h3>Applies for me</h3><p>Once the draft passes, it fills the application, attaches my resume and mails the hiring address from the post.</p></div></li>
     <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM9 20h6M12 16v4M8 9h8M8 12h5"/></svg></i><div><h3>Handles the job portals</h3><p>Every scan it checks LinkedIn, Naukri, Indeed and the other boards for new posts, recruiter messages and profile views.</p></div></li>
     <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2M19 4v5h-5M5 20v-5h5"/></svg></i><div><h3>Keeps my profiles current</h3><p>My resume, portfolio and portal profiles all say the same thing. When something goes stale, it fixes it.</p></div></li>
     <li><i class="niche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 2M7 9h7M7 12.500h7M7 16h4"/></svg></i><div><h3>Reads the news</h3><p>Once a day it writes me a short digest on agents, automation hiring and the tools I use.</p></div></li>
@@ -146,10 +146,10 @@
 
 <section class="wrap">
   <h2>What it’s built with</h2>
-  <p class="intro">Nothing runs in the cloud. It lives in an LLM session on my laptop and stops when I close it at night.</p>
+  <p class="intro">The job search runs in an LLM session on my laptop and stops when I close it at night. The chat and the fit check on this page are separate and run online.</p>
   <ul class="stack-list">
     <li>Python</li><li>IMAP / SMTP</li><li>SQLite tracker</li><li>Telegram Bot API</li><li>Chrome for job boards</li>
-    <li>Written briefs and rules</li><li>Reviewer agent</li><li>Human sign-off</li>
+    <li>Written briefs and rules</li><li>Reviewer agent</li>
   </ul>
 </section>
 
@@ -157,7 +157,7 @@
   <picture class="scene"><source media="(max-aspect-ratio: 86/100)" srcset="../img/day/night-tall.webp"><img src="../img/day/night.webp" width="1600" height="900" alt=""></picture>
   <div>
     <h2>If it wrote to you</h2>
-    <p>The mail came from my own inbox, and your reply comes straight to me. I read every one myself. If you’d like to talk about the role, or about building something like this for your team, just reply.</p>
+    <p>The mail came from my own inbox, and your reply lands there too. The agent sorts it and may answer simple questions, but anything about an interview, an offer or pay comes to me. If you’d like to talk about the role, or about building something like this for your team, just reply.</p>
     <p class="cta"><a class="btn" href="mailto:shriyadav1500@gmail.com">shriyadav1500@gmail.com</a><a class="btn ghost" href="../">See my other work</a></p>
   </div>
   <footer class="foot">
@@ -178,8 +178,8 @@
     ['', '', 'reviewer: FIX (2 lines) → fixed → PASS'],
     ['', '', 'naukri, indeed, linkedin: 2 profile views, 0 messages'],
     ['', '', 'news: digest saved'],
-    ['p', '', 'telegram → "apply to this one? yes / no"'],
-    ['t', '', 'yes → applied on the portal, mail sent, tracker updated'],
+    ['t', '', 'applied on the portal, mail sent, tracker updated'],
+    ['p', '', 'telegram → "scan done, 1 applied"'],
   ];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Every line is laid out up front (hidden) so the box never changes height while it types.
