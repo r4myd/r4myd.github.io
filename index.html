@@ -18,30 +18,31 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261223b">
+<link rel="stylesheet" href="style.css?v=20261223c">
 <script>
-// the 3D world needs WebGL 2; without it, on a slow line, or if you asked for less motion, the same page comes as still pictures
+// the 3D world needs WebGL 2; without it, on a very slow line, or if you asked for less motion, the same page comes as still pictures.
+// "3g" alone is no reason: one slow answer is enough for a browser to say that, and watch() below looks after files that hang
 (function (d) {
   var ok = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'DecompressionStream' in window && 'WebGL2RenderingContext' in window;
   var line = navigator.connection;
-  if (line && (line.saveData || /2g|3g/.test(line.effectiveType))) ok = false;
+  if (line && (line.saveData || /2g/.test(line.effectiveType) || line.downlink < 1)) ok = false;
   d.className = ok ? 'live early' : 'flat';
 })(document.documentElement);
 </script>
-<script type="importmap">{"imports": {"/app/main.js": "/app/main.js?v=20261223b", "/app/world.js": "/app/world.js?v=20261223b", "/app/city.js": "/app/city.js?v=20261223b", "/app/gl.js": "/app/gl.js?v=20261223b", "/app/day.js": "/app/day.js?v=20261223b", "/app/shots.js": "/app/shots.js?v=20261223b", "/app/actor.js": "/app/actor.js?v=20261223b", "/app/ram.js": "/app/ram.js?v=20261223b", "/app/face.js": "/app/face.js?v=20261223b", "/app/figure.js": "/app/figure.js?v=20261223b", "/app/holder.js": "/app/holder.js?v=20261223b", "/app/flat.js": "/app/flat.js?v=20261223b", "/app/vendor/three.js": "/app/vendor/three.js?v=20261223b", "/app/vendor/lenis.js": "/app/vendor/lenis.js?v=20261223b"}}</script>
-<link rel="modulepreload" href="/app/main.js?v=20261223b">
-<link rel="modulepreload" href="/app/world.js?v=20261223b">
-<link rel="modulepreload" href="/app/city.js?v=20261223b">
-<link rel="modulepreload" href="/app/gl.js?v=20261223b">
-<link rel="modulepreload" href="/app/day.js?v=20261223b">
-<link rel="modulepreload" href="/app/shots.js?v=20261223b">
-<link rel="modulepreload" href="/app/actor.js?v=20261223b">
-<link rel="modulepreload" href="/app/ram.js?v=20261223b">
-<link rel="modulepreload" href="/app/face.js?v=20261223b">
-<link rel="modulepreload" href="/app/figure.js?v=20261223b">
-<link rel="modulepreload" href="/app/holder.js?v=20261223b">
-<link rel="modulepreload" href="/app/vendor/three.js?v=20261223b">
-<link rel="modulepreload" href="/app/vendor/lenis.js?v=20261223b">
+<script type="importmap">{"imports": {"/app/main.js": "/app/main.js?v=20261223c", "/app/world.js": "/app/world.js?v=20261223c", "/app/city.js": "/app/city.js?v=20261223c", "/app/gl.js": "/app/gl.js?v=20261223c", "/app/day.js": "/app/day.js?v=20261223c", "/app/shots.js": "/app/shots.js?v=20261223c", "/app/actor.js": "/app/actor.js?v=20261223c", "/app/ram.js": "/app/ram.js?v=20261223c", "/app/face.js": "/app/face.js?v=20261223c", "/app/figure.js": "/app/figure.js?v=20261223c", "/app/holder.js": "/app/holder.js?v=20261223c", "/app/flat.js": "/app/flat.js?v=20261223c", "/app/vendor/three.js": "/app/vendor/three.js?v=20261223c", "/app/vendor/lenis.js": "/app/vendor/lenis.js?v=20261223c"}}</script>
+<link rel="modulepreload" href="/app/main.js?v=20261223c">
+<link rel="modulepreload" href="/app/world.js?v=20261223c">
+<link rel="modulepreload" href="/app/city.js?v=20261223c">
+<link rel="modulepreload" href="/app/gl.js?v=20261223c">
+<link rel="modulepreload" href="/app/day.js?v=20261223c">
+<link rel="modulepreload" href="/app/shots.js?v=20261223c">
+<link rel="modulepreload" href="/app/actor.js?v=20261223c">
+<link rel="modulepreload" href="/app/ram.js?v=20261223c">
+<link rel="modulepreload" href="/app/face.js?v=20261223c">
+<link rel="modulepreload" href="/app/figure.js?v=20261223c">
+<link rel="modulepreload" href="/app/holder.js?v=20261223c">
+<link rel="modulepreload" href="/app/vendor/three.js?v=20261223c">
+<link rel="modulepreload" href="/app/vendor/lenis.js?v=20261223c">
 </head>
 <body>
 <a class="skip" href="#contact">Skip to the contact form</a>
@@ -525,7 +526,7 @@
   <img alt="">
 </dialog>
 
-<script src="connect.js?v=20261223b" defer></script>
+<script src="connect.js?v=20261223c" defer></script>
 <script type="module">
 const root = document.documentElement, still = () => { root.className = 'flat'; return import('./app/flat.js'); };
 if (root.classList.contains('live')) { rehearse(); watch(); import('./app/main.js').catch(still); } else still();

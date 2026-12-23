@@ -402,12 +402,26 @@ function solid() {
 }
 
 // too slow for this machine? then fewer pixels, before anyone notices
+let limit = 1 / 45, late = 0, lates = 0, judged = 0, before = 0;
+function sharpness(q) {
+  quality = q;
+  slow = late = lates = judged = 0;
+  renderer.setPixelRatio(most * quality);
+  renderer.setSize(W, H, false);
+  fitHolder();
+}
 function judge(gap) {
   if (gap > .25) return;
-  slow = slow * .94 + (gap > 1 / 45 ? 1 : 0) * .06;
   crawl = quality < .56 && gap > 1 / 14 ? crawl + gap : Math.max(0, crawl - gap * 2);
-  if (crawl > 5) flat();
-  if (slow > .55 && quality > .55 && !warm.length) { quality = Math.max(.55, quality * .85); slow = 0; renderer.setPixelRatio(most * quality); renderer.setSize(W, H, false); fitHolder(); }
+  if (crawl > 5) return flat();
+  if (warm.length) { slow = late = lates = judged = 0; return; }     // still busy with the later scenes: that says nothing
+  const over = gap > limit;
+  slow = slow * .94 + over * .06;
+  judged++;
+  if (over) { late += gap; lates++; }
+  if (slow > .55 && quality > .55) { before ||= late / lates; sharpness(Math.max(.55, quality * .85)); }
+  // a third of the pixels and not a bit faster? Then it was never the pixels: a battery saver holds the browser at 30 pictures a second
+  else if (judged > 60 && slow > .7 && late / lates > before * .9 && late / lates < 1 / 19) { limit = before * 1.3; before = 0; sharpness(1); }
 }
 
 // draw something once in a single pixel, so its first real appearance does not stutter
