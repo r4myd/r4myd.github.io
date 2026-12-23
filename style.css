@@ -253,14 +253,14 @@ section { position: relative; }
 /* ---- detail pages ---- */
 dialog { border: 0; padding: 0; color: var(--ink); max-width: none; max-height: none; }
 /* it comes up like a piece of the city wall */
-.sheet { position: fixed; inset: auto 0 0; width: min(1120px, 100%); margin: 0 auto; background: none; overflow: visible; filter: drop-shadow(0 -10px 40px rgb(30 10 20 / .35)); transform: translateY(calc(100% + 50px)); transition: transform .5s cubic-bezier(.5, 0, .75, 0), overlay .5s allow-discrete, display .5s allow-discrete; }
+.sheet { position: fixed; inset: auto 0 0; touch-action: pinch-zoom; width: min(1120px, 100%); margin: 0 auto; background: none; overflow: visible; filter: drop-shadow(0 -10px 40px rgb(30 10 20 / .35)); transform: translateY(calc(100% + 50px)); transition: transform .5s cubic-bezier(.5, 0, .75, 0), overlay .5s allow-discrete, display .5s allow-discrete; }
 .sheet[open] { transform: none; transition: transform .9s var(--out), overlay .9s allow-discrete, display .9s allow-discrete; }
 @starting-style { .sheet[open] { transform: translateY(calc(100% + 50px)); } }
 .sheet::before { content: ''; display: block; height: 40px; margin: 0 4px -1px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='40'%3E%3Cpath fill='%23e59377' d='M3 40V20Q3 9 23 1 43 9 43 20v20z'/%3E%3Cpath fill='none' stroke='%23fff5e6' stroke-width='3' d='M10 40V22q0-8 13-14 13 6 13 14v18'/%3E%3Cpath fill='%23fff5e6' d='M0 36h46v4H0z'/%3E%3C/svg%3E") 50% 0 / 46px 40px repeat-x; }
 .sheet::backdrop { background: rgb(40 14 26 / 0); transition: background .5s, overlay .5s allow-discrete, display .5s allow-discrete; }
 .sheet[open]::backdrop { background: rgb(40 14 26 / .55); }
 @starting-style { .sheet[open]::backdrop { background: rgb(40 14 26 / 0); } }
-.sheet > article { padding: clamp(22px, 4vw, 54px) clamp(22px, 5vw, 66px); display: grid; gap: clamp(20px, 3vw, 34px); align-content: start; max-height: min(88dvh - 40px, 960px); overflow: auto; overscroll-behavior: contain; background: var(--cream); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.sheet > article { outline: 0; padding: clamp(22px, 4vw, 54px) clamp(22px, 5vw, 66px); display: grid; gap: clamp(20px, 3vw, 34px); align-content: start; max-height: min(88dvh - 40px, 960px); overflow: auto; overscroll-behavior: contain; background: var(--cream); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .sheet-close, .lb-close { z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--cream); transition: background .25s, rotate .6s var(--back); }
 .sheet-close { position: absolute; right: 11px; top: 52px; }
 :is(.sheet-close, .lb-close):hover { background: var(--red); rotate: 90deg; }

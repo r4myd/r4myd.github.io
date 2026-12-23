@@ -427,11 +427,17 @@ function sendAhead(z, part) {
 }
 
 // ---- detail pages, pictures in full size --------------------------------------------------------------------------------------------------------------------------
+const longer = el => el.scrollHeight > el.clientHeight + 1;
 function dialogs() {
   const box = $('.lightbox'), hush = on => { paused = on; on ? lenis?.stop() : lenis?.start(); root.classList.toggle('reading', on); };
   document.addEventListener('click', e => {
     const open = e.target.closest('[data-open]'), zoom = e.target.closest('.zoom');
-    if (open) { $('#' + open.dataset.open).showModal(); hush(true); }
+    if (open) {
+      const d = $('#' + open.dataset.open), page = $('article', d);
+      d.showModal(); hush(true);
+      page.scrollTop = 0; page.focus({ preventScroll: true });
+      page.style.touchAction = longer(page) ? '' : 'pinch-zoom';
+    }
     if (zoom) { const i = $('img', zoom), o = $('img', box); o.src = i.currentSrc || i.src; o.alt = i.alt; box.showModal(); }
     if (e.target.closest('.lb-close') || e.target === box || e.target.closest('.lightbox img')) box.close();
     if (e.target.matches('dialog.sheet') || e.target.closest('.sheet-close')) (e.target.closest('dialog')).close();
@@ -473,7 +479,8 @@ async function start() {
   resize();
   dialogs();
   const to = travel();
-  if (!touch) lenis = new Lenis({ lerp: .11, wheelMultiplier: .95, autoRaf: false });
+  // an open detail page scrolls by itself: while the street stands still, the smooth scroll must let go of it
+  if (!touch) lenis = new Lenis({ lerp: .11, wheelMultiplier: .95, autoRaf: false, prevent: el => el.matches('.sheet > article') && longer(el) });
   new ResizeObserver(() => { if (canvas.clientWidth !== W || canvas.clientHeight !== H) resize(); else measure(); }).observe(document.body);
   addEventListener('resize', resize);
 
